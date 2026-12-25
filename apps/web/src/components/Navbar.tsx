@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
-import Image from 'next/image';
+import { SalamandaLogo } from './ui/SalamandaLogo';
 
 export function Navbar() {
   return (
@@ -10,17 +10,8 @@ export function Navbar() {
         <div className="flex items-center justify-between h-14">
           {/* Logo & Brand */}
           <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5">
-              <Image
-                src="/logo.png"
-                alt="Salamanda Logo"
-                width={28}
-                height={28}
-                className="rounded-sm object-contain"
-              />
-              <span className="font-semibold text-foreground tracking-tight text-base">
-                Salamanda
-              </span>
+            <Link href="/" className="flex items-center">
+              <SalamandaLogo size={32} />
             </Link>
 
             {/* Main Navigation */}
