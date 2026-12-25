@@ -42,7 +42,29 @@ const researchNavigation = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('salamanda-sidebar-collapsed');
+      if (saved === 'true') setSidebarCollapsed(true);
+    } catch {}
+  }, []);
+
+  const handleLogoToggle = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setMobileMenuOpen(false);
+      return;
+    }
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('salamanda-sidebar-collapsed', String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   // Keyboard shortcut listener for Cmd+K and /
   useEffect(() => {
@@ -75,16 +97,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Editorial Left Navigation */}
       <aside
-        className={`sidebar ${
+        className={`sidebar ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        } transition-transform duration-200`}
+        }`}
       >
-        <Link href="/" className="brand mb-5" onClick={() => setMobileMenuOpen(false)}>
-          <SalamandaLogo size={36} />
-        </Link>
+        <button
+          type="button"
+          className="brand mb-5 w-full bg-transparent border-0 cursor-pointer text-left hover:opacity-85 transition-opacity"
+          onClick={handleLogoToggle}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!sidebarCollapsed}
+        >
+          {sidebarCollapsed ? (
+            <SalamandaLogo size={30} variant="symbol" />
+          ) : (
+            <SalamandaLogo size={36} variant="full" />
+          )}
+        </button>
 
         {/* Primary Sections */}
-        <div className="nav-label">SECTIONS</div>
+        {!sidebarCollapsed && <div className="nav-label">SECTIONS</div>}
         <nav className="main-nav">
           {primaryNavigation.map((n) => {
             const isActive = pathname === n.href;
@@ -92,18 +125,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={n.href}
                 href={n.href}
+                title={sidebarCollapsed ? n.label : undefined}
+                aria-label={n.label}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`nav-link ${isActive ? 'nav-active' : ''}`}
               >
-                <n.icon size={16} />
-                <span>{n.label}</span>
+                <n.icon size={16} className="shrink-0" />
+                {!sidebarCollapsed && <span className="truncate">{n.label}</span>}
               </Link>
             );
           })}
         </nav>
 
         {/* Calculators & Reference */}
-        <div className="nav-label mt-6">TOOLS & VERIFICATION</div>
+        {!sidebarCollapsed ? (
+          <div className="nav-label mt-6">TOOLS &amp; VERIFICATION</div>
+        ) : (
+          <div className="my-3 border-t border-border/60" />
+        )}
         <nav className="main-nav">
           {researchNavigation.map((n) => {
             const isActive = pathname === n.href;
@@ -111,25 +150,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={n.href}
                 href={n.href}
+                title={sidebarCollapsed ? n.label : undefined}
+                aria-label={n.label}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`nav-link ${isActive ? 'nav-active' : ''}`}
               >
-                <n.icon size={16} />
-                <span>{n.label}</span>
+                <n.icon size={16} className="shrink-0" />
+                {!sidebarCollapsed && <span className="truncate">{n.label}</span>}
               </Link>
             );
           })}
         </nav>
 
         {/* Clean Editorial Colophon */}
-        <div className="sidebar-bottom pt-4 border-t border-border/60 text-[11px] text-muted-foreground space-y-1">
-          <p className="font-medium text-foreground">Free Public Edition</p>
-          <p>Kenya · KES · CBK, CMA, NSE &amp; Kenya Gazette</p>
-        </div>
+        {!sidebarCollapsed && (
+          <div className="sidebar-bottom pt-4 border-t border-border/60 text-[11px] text-muted-foreground space-y-1">
+            <p className="font-medium text-foreground">Free Public Edition</p>
+            <p>Kenya · KES · CBK, CMA, NSE &amp; Kenya Gazette</p>
+          </div>
+        )}
       </aside>
 
       {/* Main Content Shell */}
-      <div className="main-shell">
+      <div className={`main-shell ${sidebarCollapsed ? 'main-shell-collapsed' : ''}`}>
         <header className="topbar">
           <div className="flex items-center gap-2.5 text-sm">
             <button

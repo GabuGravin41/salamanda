@@ -95,7 +95,26 @@ body {
   z-index: 30;
   padding: 24px 16px 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  transition: width 0.2s ease, padding 0.2s ease, transform 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  .sidebar.sidebar-collapsed {
+    width: 68px;
+    padding: 24px 10px 0;
+  }
+
+  .sidebar.sidebar-collapsed .brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .sidebar.sidebar-collapsed .nav-link {
+    justify-content: center;
+    padding: 9px 0;
+  }
 }
 
 .glass-panel {
@@ -266,6 +285,13 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  transition: margin-left 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  .main-shell.main-shell-collapsed {
+    margin-left: 68px;
+  }
 }
 
 .topbar {
