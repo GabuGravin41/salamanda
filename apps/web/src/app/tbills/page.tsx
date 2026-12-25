@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { Percent, ExternalLink, AlertCircle } from 'lucide-react';
 import { getLatestTBillAuctions } from '@salamanda/database';
 import { formatKES, formatShortDate } from '../../lib/formatters';
@@ -32,10 +33,15 @@ export default async function TBillsPage() {
           <div className="p-8 text-center space-y-2">
             <AlertCircle className="size-6 text-muted-foreground mx-auto" />
             <p className="text-sm font-medium text-foreground">
-              No CBK Treasury Bill auction results ingested yet.
+              Weekly CBK Treasury Bill results are pending the next auction sync.
             </p>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Run the CBK T-Bill ingestion pipeline or post weekly auction results via <code>/api/admin/ingest</code> to display 91, 182, and 364-day yields here.
+              91-, 182-, and 364-day weighted average auction rates update after each Central Bank
+              of Kenya weekly tender. View feed status on{' '}
+              <Link href="/sources" className="text-primary underline">
+                Sources &amp; freshness
+              </Link>
+              .
             </p>
           </div>
         ) : (

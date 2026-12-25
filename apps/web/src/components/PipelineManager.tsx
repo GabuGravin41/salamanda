@@ -7,10 +7,8 @@ import {
   MapPin,
   Landmark,
   ArrowUpRight,
-  ShieldCheck,
   CircleHelp,
   X,
-  ExternalLink,
 } from 'lucide-react';
 import { formatKES, formatSectorLabel } from '../lib/formatters';
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { CalendarDays, ExternalLink, AlertCircle } from 'lucide-react';
 import { getUpcomingDividends } from '@salamanda/database';
 import { formatShortDate } from '../../lib/formatters';
@@ -32,10 +33,15 @@ export default async function DividendsPage() {
           <div className="p-8 text-center space-y-2">
             <AlertCircle className="size-6 text-muted-foreground mx-auto" />
             <p className="text-sm font-medium text-foreground">
-              No upcoming NSE dividend circulars ingested yet.
+              No upcoming NSE dividend book-closure dates in the current cycle.
             </p>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Run the NSE dividend ingestion pipeline or post verified NSE circulars via <code>/api/admin/ingest</code> to track book-closure dates and net payouts.
+              Declared Nairobi Securities Exchange interim and final dividend circulars appear here
+              as soon as listed issuers announce book-closure dates. View feed status on{' '}
+              <Link href="/sources" className="text-primary underline">
+                Sources &amp; freshness
+              </Link>
+              .
             </p>
           </div>
         ) : (

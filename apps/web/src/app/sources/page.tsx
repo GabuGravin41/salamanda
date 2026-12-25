@@ -21,7 +21,8 @@ export default async function SourcesPage() {
           Primary Sources, Freshness & Kenyan Tax Methodology
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
-          Every rate shown in Salamanda Capital Markets Terminal is stored in Neon Postgres with an explicit source URL and observation date.
+          Every rate and notice published on Salamanda carries an explicit primary source URL and
+          observation date.
         </p>
       </div>
 
@@ -74,6 +75,11 @@ export default async function SourcesPage() {
                 desc: 'Licensed Collective Investment Schemes (MMF) oversight',
                 url: 'https://www.cma.or.ke/',
               },
+              {
+                name: 'Kenya Law — Official Kenya Gazette',
+                desc: 'Weekly statutory notices covering auctions, winding-up petitions, receiverships & estates',
+                url: 'https://new.kenyalaw.org/gazettes/',
+              },
             ].map((src) => (
               <a
                 key={src.name}
@@ -101,14 +107,14 @@ export default async function SourcesPage() {
             <h2 className="font-semibold text-sm text-foreground">Recent Ingestion Runs</h2>
           </div>
           <span className="text-[11px] font-mono text-muted-foreground">
-            Postgres: {isDbConfigured ? 'Connected' : 'Not configured'}
+            Live feed: {isDbConfigured ? 'Connected' : 'Standby'}
           </span>
         </div>
 
         {runs.length === 0 ? (
           <div className="p-6 text-xs text-muted-foreground">
-            No ingestion runs recorded yet. Runs executed via GitHub Actions scrapers or{' '}
-            <code>POST /api/admin/ingest</code> will appear here with timestamps and row counts.
+            No automated sync runs have been logged yet. Scheduled daily CBK, CMA, NSE, and weekly
+            Kenya Gazette updates will appear here with timestamps and record counts.
           </div>
         ) : (
           <div className="overflow-x-auto">

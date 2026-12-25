@@ -252,16 +252,18 @@ export function BondLadderPlanner({ bonds }: BondLadderPlannerProps) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={bonds.length === 0}
               onClick={() => setLegs(buildAutoMonthlyLadder(bonds, 1_000_000))}
-              className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <Sparkles size={13} />
               Auto-Build 12-Month Ladder
             </button>
             <button
               type="button"
+              disabled={legs.length === 0}
               onClick={openPrintableLadder}
-              className="inline-flex items-center gap-1.5 rounded border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+              className="inline-flex items-center gap-1.5 rounded border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <Printer size={13} />
               Print / Save PDF
@@ -270,31 +272,39 @@ export function BondLadderPlanner({ bonds }: BondLadderPlannerProps) {
         </div>
 
         {/* Add Leg Bar */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
-          <select
-            value={selectedToAdd}
-            onChange={(e) => setSelectedToAdd(e.target.value)}
-            className="h-9 flex-1 min-w-[240px] rounded border border-border bg-background px-3 text-xs font-mono"
-          >
-            {bonds.map((b) => {
-              const [m1, m2] = getCouponMonths(b.maturityDate);
-              return (
-                <option key={b.issueNumber} value={b.issueNumber}>
-                  {b.issueNumber} · {b.couponRate.toFixed(2)}% ({b.withholdingTaxPercent}% WHT) · Pays{' '}
-                  {MONTH_LABELS[m1]}/{MONTH_LABELS[m2]}
-                </option>
-              );
-            })}
-          </select>
-          <button
-            type="button"
-            onClick={addLeg}
-            className="inline-flex items-center gap-1.5 h-9 rounded bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"
-          >
-            <Plus size={14} />
-            Add Bond
-          </button>
-        </div>
+        {bonds.length === 0 ? (
+          <div className="rounded border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
+            Active CBK bond issues are pending the next official market sync. Once sovereign bonds
+            populate, you can stack staggered maturity legs here to plan monthly coupon cashflow.
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+            <select
+              value={selectedToAdd}
+              onChange={(e) => setSelectedToAdd(e.target.value)}
+              aria-label="Select bond to add to ladder"
+              className="h-9 flex-1 min-w-[240px] rounded border border-border bg-background text-foreground px-3 text-xs font-mono"
+            >
+              {bonds.map((b) => {
+                const [m1, m2] = getCouponMonths(b.maturityDate);
+                return (
+                  <option key={b.issueNumber} value={b.issueNumber}>
+                    {b.issueNumber} · {b.couponRate.toFixed(2)}% ({b.withholdingTaxPercent}% WHT) · Pays{' '}
+                    {MONTH_LABELS[m1]}/{MONTH_LABELS[m2]}
+                  </option>
+                );
+              })}
+            </select>
+            <button
+              type="button"
+              onClick={addLeg}
+              className="inline-flex items-center gap-1.5 h-9 rounded bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 cursor-pointer"
+            >
+              <Plus size={14} />
+              Add Bond
+            </button>
+          </div>
+        )}
 
         {/* Selected Legs List */}
         {legs.length > 0 && (
@@ -335,13 +345,13 @@ export function BondLadderPlanner({ bonds }: BondLadderPlannerProps) {
                       step={100000}
                       value={leg.principalKES}
                       onChange={(e) => updatePrincipal(leg.id, Number(e.target.value))}
-                      className="h-8 w-32 rounded border border-border bg-background px-2 font-mono text-xs"
+                      className="h-8 w-32 rounded border border-border bg-background text-foreground px-2 font-mono text-xs"
                     />
                     <button
                       type="button"
                       onClick={() => removeLeg(leg.id)}
                       aria-label={`Remove ${bond.issueNumber}`}
-                      className="p-1.5 rounded text-muted-foreground hover:text-destructive hover:bg-muted"
+                      className="p-1.5 rounded text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-muted cursor-pointer"
                     >
                       <Trash2 size={14} />
                     </button>

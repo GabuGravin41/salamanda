@@ -4,7 +4,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://salamanda.vercel.
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const routes = ['', '/gazette', '/bonds', '/tbills', '/mmf', '/dividends', '/autopsies', '/assets', '/compare', '/sources'];
+  const routes = ['', '/gazette', '/bonds', '/tbills', '/mmf', '/dividends', '/autopsies', '/assets', '/compare', '/ladder', '/alerts', '/sources'];
   return routes.map((path, idx) => ({
     url: `${SITE_URL}${path}`,
     lastModified: now,

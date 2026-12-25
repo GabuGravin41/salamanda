@@ -13,7 +13,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleHelp,
-  FileText,
   Bookmark,
   Check,
   ExternalLink,
@@ -59,7 +58,13 @@ export function AssetRegistryTable({
     if (autopsiesOnly) {
       list = list.filter((asset) => asset.autopsy !== undefined);
     }
-    if (tab === 'Land benchmarks') {
+    if (tab === 'Distressed & defunct') {
+      list = list.filter((a) =>
+        ['DEFUNCT', 'LIQUIDATED', 'UNDER_RECEIVERSHIP', 'UNDER_ADMINISTRATION', 'DISTRESSED'].includes(
+          a.status,
+        ),
+      );
+    } else if (tab === 'Land benchmarks') {
       list = list.filter((a) => a.sector === 'REAL_ESTATE_LAND');
     } else if (tab === 'Infrastructure') {
       list = list.filter((a) => a.sector === 'ENERGY_INFRASTRUCTURE');
@@ -100,6 +105,17 @@ export function AssetRegistryTable({
       }
     } catch {}
   }, []);
+
+  useEffect(() => {
+    if (!selectedAsset) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelectedAsset(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedAsset]);
 
   const toggleSave = (slug: string) => {
     setSavedSlugs((prev) => {
@@ -449,6 +465,9 @@ export function AssetRegistryTable({
           onClick={() => setSelectedAsset(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedAsset.name}
             className="glass-panel bg-card text-card-foreground border border-border rounded-lg shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >

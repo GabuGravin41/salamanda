@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Landmark,
   ArrowUpRight,
@@ -162,8 +163,9 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <SlidersHorizontal size={14} className="text-muted-foreground mr-1" />
           <button
+            type="button"
             onClick={() => setFilterType('ALL')}
-            className={`px-3 py-1 text-xs rounded font-medium transition-colors ${
+            className={`px-3 py-1 text-xs rounded font-medium transition-colors cursor-pointer ${
               filterType === 'ALL'
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-secondary text-secondary-foreground hover:bg-muted'
@@ -172,8 +174,9 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
             All Active Bonds ({bonds.length})
           </button>
           <button
+            type="button"
             onClick={() => setFilterType('IFB')}
-            className={`px-3 py-1 text-xs rounded font-medium transition-colors ${
+            className={`px-3 py-1 text-xs rounded font-medium transition-colors cursor-pointer ${
               filterType === 'IFB'
                 ? 'bg-emerald-600 text-white'
                 : 'bg-secondary text-secondary-foreground hover:bg-muted'
@@ -182,8 +185,9 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
             Tax-Free IFBs ({bonds.filter((b) => b.bondType === 'IFB').length})
           </button>
           <button
+            type="button"
             onClick={() => setFilterType('FXD')}
-            className={`px-3 py-1 text-xs rounded font-medium transition-colors ${
+            className={`px-3 py-1 text-xs rounded font-medium transition-colors cursor-pointer ${
               filterType === 'FXD'
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-secondary text-secondary-foreground hover:bg-muted'
@@ -199,10 +203,23 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
         <div className="p-8 text-center space-y-2">
           <AlertCircle className="size-6 text-muted-foreground mx-auto" />
           <p className="text-sm font-medium text-foreground">
-            No verified active sovereign bonds ingested yet.
+            {bonds.length === 0
+              ? 'Active CBK bond quotes are pending the next official market sync.'
+              : `No active ${filterType} bonds in the current feed.`}
           </p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Salamanda does not display placeholder bond prices. Run the CBK bond scraper or ingest verified CBK/NSE secondary quotes via <code>/api/admin/ingest</code> to populate this table.
+            {bonds.length === 0 ? (
+              <>
+                Salamanda only publishes verified Central Bank of Kenya and NSE bond yields. View
+                sync history on{' '}
+                <Link href="/sources" className="text-primary underline">
+                  Sources &amp; freshness
+                </Link>
+                .
+              </>
+            ) : (
+              'Try switching to All Active Bonds to view every listed sovereign issue.'
+            )}
           </p>
         </div>
       ) : (

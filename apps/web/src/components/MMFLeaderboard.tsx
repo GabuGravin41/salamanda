@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { TrendingUp, ExternalLink, AlertCircle } from 'lucide-react';
 import type { MMFRateDTO } from '@salamanda/database';
 import { formatExactKES, formatShortDate } from '../lib/formatters';
@@ -51,10 +52,15 @@ export function MMFLeaderboard({ rates }: MMFLeaderboardProps) {
         <div className="p-8 text-center space-y-2">
           <AlertCircle className="size-6 text-muted-foreground mx-auto" />
           <p className="text-sm font-medium text-foreground">
-            No verified MMF yield observations ingested yet.
+            Daily CMA Money Market Fund rates are pending the next official sync.
           </p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Hardcoded placeholder rates have been removed. Run the MMF ingestion pipeline or post verified daily rates via <code>/api/admin/ingest</code> to populate this leaderboard.
+            Salamanda only lists published rates with explicit observation dates and primary source
+            links. Check sync status on{' '}
+            <Link href="/sources" className="text-primary underline">
+              Sources &amp; freshness
+            </Link>
+            .
           </p>
         </div>
       ) : (

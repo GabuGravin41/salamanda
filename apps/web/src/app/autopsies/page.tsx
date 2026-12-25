@@ -1,8 +1,7 @@
 import React from 'react';
 import { getAutopsies, getAssets } from '@salamanda/database';
 import { AssetRegistryTable } from '../../components/AssetRegistryTable';
-import { formatSectorLabel } from '../../lib/formatters';
-import { FileText, ShieldCheck, MapPin, ArrowUpRight, Scale } from 'lucide-react';
+import { MapPin, ArrowUpRight, Scale } from 'lucide-react';
 import Link from 'next/link';
 
 export const revalidate = 60;
@@ -103,15 +102,13 @@ export default async function AutopsiesPage() {
                 )}
               </div>
 
-              <div className="pt-4 border-t border-border mt-5">
-                <Link
-                  href={`/assets/${asset.slug}`}
-                  className="card-action text-xs font-semibold"
-                >
-                  <span>Open forensic autopsy brief</span>
-                  <ArrowUpRight size={14} />
-                </Link>
-              </div>
+              <Link
+                href={`/assets/${asset.slug}`}
+                className="card-action text-xs font-semibold"
+              >
+                <span>Open forensic autopsy brief</span>
+                <ArrowUpRight size={14} />
+              </Link>
             </article>
           ))}
         </div>

@@ -70,7 +70,7 @@ export function AlertsSignupForm() {
             placeholder="investor@domain.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full h-9 px-3 rounded border border-border bg-background text-xs"
+            className="w-full h-9 px-3 rounded border border-border bg-background text-foreground placeholder:text-muted-foreground text-xs"
           />
         </label>
 
@@ -79,7 +79,7 @@ export function AlertsSignupForm() {
           <select
             value={investorType}
             onChange={(e) => setInvestorType(e.target.value)}
-            className="w-full h-9 px-3 rounded border border-border bg-background text-xs"
+            className="w-full h-9 px-3 rounded border border-border bg-background text-foreground text-xs"
           >
             <option value="RETAIL">Kenyan Retail Investor</option>
             <option value="DIASPORA">Diaspora / Non-Resident</option>
@@ -133,7 +133,7 @@ export function AlertsSignupForm() {
       )}
 
       {status === 'error' && (
-        <div className="flex items-center gap-2 rounded border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+        <div className="flex items-center gap-2 rounded border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300">
           <AlertCircle size={15} />
           <span>{message}</span>
         </div>

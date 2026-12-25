@@ -16,20 +16,26 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('salamanda-theme') as Theme | null;
-    const initial = savedTheme === 'dark' ? 'dark' : 'light';
-    setTheme(initial);
-    document.documentElement.classList.toggle('dark', initial === 'dark');
-    setMounted(true);
+    try {
+      const savedTheme = localStorage.getItem('salamanda-theme') as Theme | null;
+      const initial = savedTheme === 'dark' ? 'dark' : 'light';
+      setTheme(initial);
+      document.documentElement.classList.toggle('dark', initial === 'dark');
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
-    localStorage.setItem('salamanda-theme', newTheme);
+    try {
+      localStorage.setItem('salamanda-theme', newTheme);
+    } catch {
+      /* ignore */
+    }
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
 

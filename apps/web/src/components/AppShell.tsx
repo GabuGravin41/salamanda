@@ -174,27 +174,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Shell */}
       <div className={`main-shell ${sidebarCollapsed ? 'main-shell-collapsed' : ''}`}>
         <header className="topbar">
-          <div className="flex items-center gap-2.5 text-sm">
+          <div className="flex items-center gap-2.5 text-sm min-w-0">
             <button
               type="button"
-              className="lg:hidden p-1.5 text-muted-foreground hover:text-foreground"
+              className="lg:hidden p-1.5 text-muted-foreground hover:text-foreground shrink-0"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle navigation"
             >
               <Menu size={18} />
             </button>
-            <span className="font-medium text-foreground">{currentNav}</span>
+            <span className="font-medium text-foreground truncate">{currentNav}</span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Real Search Trigger */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors"
+              aria-label="Search bonds, MMFs, and notices"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted text-xs transition-colors cursor-pointer"
             >
               <Search size={13} />
-              <span>Search bonds, MMFs, notices</span>
+              <span className="hidden sm:inline">Search bonds, MMFs, notices</span>
+              <span className="sm:hidden">Search</span>
               <kbd className="px-1 py-0.5 text-[10px] bg-muted border border-border rounded ml-1 hidden sm:inline">
                 /
               </kbd>

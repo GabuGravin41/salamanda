@@ -29,7 +29,11 @@ export default async function HomePage() {
   ]);
 
   const topMMF = mmfRates[0] ?? null;
-  const topIFB = bonds.find((b) => b.bondType === 'IFB') ?? null;
+  const topIFB =
+    bonds
+      .filter((b) => b.bondType === 'IFB')
+      .sort((a, b) => (b.taxEquivalentYield ?? b.couponRate) - (a.taxEquivalentYield ?? a.couponRate))[0] ??
+    null;
   const tbill364 =
     tbillAuctions.find((a) => a.tenorDays === 364)?.weightedAverageRate ??
     macro?.tbill364Day ??
@@ -78,13 +82,19 @@ export default async function HomePage() {
             <span>CBK Policy Rate (CBR)</span>
             <Landmark size={15} className="text-primary" />
           </div>
-          <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
+          <div
+            className={`text-2xl font-mono font-bold tabular-nums ${
+              macro?.cbkCentralBankRate !== null && macro?.cbkCentralBankRate !== undefined
+                ? 'text-foreground'
+                : 'text-muted-foreground'
+            }`}
+          >
             {macro?.cbkCentralBankRate !== null && macro?.cbkCentralBankRate !== undefined
               ? `${macro.cbkCentralBankRate.toFixed(2)}%`
-              : 'Not ingested'}
+              : '—'}
           </div>
           <p className="text-[10px] text-muted-foreground font-mono">
-            {macro ? `As of ${formatShortDate(macro.recordDate)}` : 'Awaiting CBK macro sync'}
+            {macro ? `As of ${formatShortDate(macro.recordDate)}` : 'Pending CBK macro update'}
           </p>
         </div>
 
@@ -93,13 +103,17 @@ export default async function HomePage() {
             <span>Top MMF Effective Yield</span>
             <TrendingUp size={15} className="text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-            {topMMF ? `${topMMF.effectiveAnnualRate.toFixed(2)}%` : 'Not ingested'}
+          <div
+            className={`text-2xl font-mono font-bold tabular-nums ${
+              topMMF ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'
+            }`}
+          >
+            {topMMF ? `${topMMF.effectiveAnnualRate.toFixed(2)}%` : '—'}
           </div>
-          <p className="text-[10px] text-muted-foreground font-mono">
+          <p className="text-[10px] text-muted-foreground font-mono truncate">
             {topMMF
               ? `${topMMF.fundName} · Net ${topMMF.netEffectiveRate.toFixed(2)}%`
-              : 'Awaiting CMA MMF rate sync'}
+              : 'Pending CMA MMF feed'}
           </p>
         </div>
 
@@ -108,13 +122,19 @@ export default async function HomePage() {
             <span>Peak IFB Tax-Equivalent</span>
             <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
+          <div
+            className={`text-2xl font-mono font-bold tabular-nums ${
+              topIFB?.taxEquivalentYield !== null && topIFB?.taxEquivalentYield !== undefined
+                ? 'text-foreground'
+                : 'text-muted-foreground'
+            }`}
+          >
             {topIFB?.taxEquivalentYield !== null && topIFB?.taxEquivalentYield !== undefined
               ? `${topIFB.taxEquivalentYield.toFixed(2)}%`
-              : 'Not ingested'}
+              : '—'}
           </div>
           <p className="text-[10px] text-muted-foreground font-mono">
-            {topIFB ? `${topIFB.issueNumber} · 0% Tax-Exempt` : 'Awaiting CBK bond sync'}
+            {topIFB ? `${topIFB.issueNumber} · 0% Tax-Exempt` : 'Pending CBK bond feed'}
           </p>
         </div>
 
@@ -123,13 +143,17 @@ export default async function HomePage() {
             <span>364-Day T-Bill (Gross)</span>
             <Percent size={15} className="text-primary" />
           </div>
-          <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
-            {tbill364 !== null ? `${tbill364.toFixed(2)}%` : 'Not ingested'}
+          <div
+            className={`text-2xl font-mono font-bold tabular-nums ${
+              tbill364 !== null ? 'text-foreground' : 'text-muted-foreground'
+            }`}
+          >
+            {tbill364 !== null ? `${tbill364.toFixed(2)}%` : '—'}
           </div>
           <p className="text-[10px] text-muted-foreground font-mono">
             {tbill364 !== null
               ? `Net: ${(tbill364 * 0.85).toFixed(2)}% (after 15% WHT)`
-              : 'Awaiting CBK auction sync'}
+              : 'Pending CBK auction feed'}
           </p>
         </div>
       </div>

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Asset } from '@salamanda/shared-types';
 import { AssetRegistryTable } from './AssetRegistryTable';
-import { Bookmark, Search, ArrowRight, Building2 } from 'lucide-react';
+import { Bookmark, ArrowRight, Building2 } from 'lucide-react';
 
 interface WatchlistExplorerProps {
   initialAssets: Asset[];

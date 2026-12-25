@@ -15,8 +15,16 @@ export default async function ComparePage() {
     getLatestTBillAuctions(6),
   ]);
 
-  const topIFB = bonds.find((b) => b.bondType === 'IFB') ?? null;
-  const topFXD = bonds.find((b) => b.bondType === 'FXD') ?? null;
+  const topIFB =
+    bonds
+      .filter((b) => b.bondType === 'IFB')
+      .sort((a, b) => (b.taxEquivalentYield ?? b.couponRate) - (a.taxEquivalentYield ?? a.couponRate))[0] ??
+    null;
+  const topFXD =
+    bonds
+      .filter((b) => b.bondType === 'FXD')
+      .sort((a, b) => (b.taxEquivalentYield ?? b.couponRate) - (a.taxEquivalentYield ?? a.couponRate))[0] ??
+    null;
   const topMMF = mmfs[0] ?? null;
   const tbill364 = tbills.find((t) => t.tenorDays === 364) ?? null;
 

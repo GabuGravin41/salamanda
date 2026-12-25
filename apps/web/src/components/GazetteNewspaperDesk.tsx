@@ -224,8 +224,8 @@ export function GazetteNewspaperDesk({
       </div>
 
       {/* Front-Page Broadsheet Metric Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 border-y border-border divide-y sm:divide-y-0 sm:divide-x divide-border bg-card">
-        <div className="p-4">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border border border-border rounded-md overflow-hidden">
+        <div className="p-4 bg-card">
           <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
             Edition Notices
           </div>
@@ -236,7 +236,7 @@ export function GazetteNewspaperDesk({
             {Math.max(availableCategories.length - 1, 1)} statutory categories
           </div>
         </div>
-        <div className="p-4">
+        <div className="p-4 bg-card">
           <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
             Auction Reserve Pool
           </div>
@@ -247,7 +247,7 @@ export function GazetteNewspaperDesk({
             Across {auctionNotices.length} advertised parcels
           </div>
         </div>
-        <div className="p-4">
+        <div className="p-4 bg-card">
           <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
             Insolvency &amp; Receivership
           </div>
@@ -258,7 +258,7 @@ export function GazetteNewspaperDesk({
             Active corporate distress filings
           </div>
         </div>
-        <div className="p-4">
+        <div className="p-4 bg-card">
           <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
             Your Saved Clipping Desk
           </div>
@@ -345,7 +345,7 @@ export function GazetteNewspaperDesk({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+            <div className="relative flex-1 sm:flex-initial min-w-[200px]">
               <Search
                 size={13}
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -355,7 +355,7 @@ export function GazetteNewspaperDesk({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search debtor, bank, LR no., law firm..."
-                className="h-8 w-64 rounded border border-border bg-card pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/50"
+                className="h-8 w-full sm:w-64 rounded border border-border bg-card pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground/50"
               />
             </div>
 
@@ -546,7 +546,7 @@ export function GazetteNewspaperDesk({
             role="dialog"
             aria-modal="true"
             aria-labelledby="notice-reader-title"
-            className="bg-card border border-border rounded-md max-w-lg w-full p-6 space-y-4 shadow-xl"
+            className="bg-card border border-border rounded-md max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-border pb-3">

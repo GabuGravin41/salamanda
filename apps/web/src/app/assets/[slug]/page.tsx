@@ -9,9 +9,7 @@ import {
   Calendar,
   ExternalLink,
   ShieldCheck,
-  FileText,
   Activity,
-  History,
   Scale,
 } from 'lucide-react';
 
