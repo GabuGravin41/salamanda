@@ -1,0 +1,49 @@
+name: Daily Capital Markets Scrapers (CBK Macro, Bonds, T-Bills & MMFs)
+
+on:
+  schedule:
+    # 09:30 AM EAT (06:30 UTC) weekdays for morning MMF & CBK rates
+    - cron: '30 6 * * 1-5'
+    # 16:30 PM EAT (13:30 UTC) weekdays for closing CBK bonds & T-Bill results
+    - cron: '30 13 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  run-scrapers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: |
+          pip install requests psycopg2-binary beautifulsoup4
+
+      - name: Ingest CBK Macro Benchmarks & T-Bills
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python scripts/scrapers/cbk_tbills_macro_scraper.py
+
+      - name: Ingest Active CBK Sovereign Bonds & IFBs
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python scripts/scrapers/cbk_bonds_scraper.py
+
+      - name: Ingest Daily Kenyan MMF Rates
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python scripts/scrapers/mmf_scraper.py
+
+      - name: Check NSE Corporate Actions
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python scripts/scrapers/nse_dividends_scraper.py

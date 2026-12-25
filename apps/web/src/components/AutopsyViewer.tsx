@@ -1,12 +1,9 @@
 import React from 'react';
 import { AutopsyReport } from '@salamanda/shared-types';
-import { formatKES, formatCauseLabel } from '../lib/formatters';
+import { formatCauseLabel } from '../lib/formatters';
 import { SourceBadge } from './ui/SourceBadge';
 import {
   AlertOctagon,
-  Flame,
-  Users,
-  Coins,
   ShieldAlert,
   ArrowRightCircle,
   Lightbulb,
@@ -87,46 +84,8 @@ export function AutopsyViewer({ autopsy, assetName }: AutopsyViewerProps) {
         )}
       </div>
 
-      {/* Forensic Destruction Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {autopsy.debtAtCollapseKES && (
-          <div className="bg-surface/70 border border-surface-border rounded-xl p-4">
-            <div className="flex items-center justify-between text-rose-400 text-xs font-mono uppercase mb-1">
-              <span>Audited Liabilities</span>
-              <Coins className="w-4 h-4" />
-            </div>
-            <div className="text-xl font-bold font-mono text-rose-300">
-              {formatKES(autopsy.debtAtCollapseKES)}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">Unsecured debt & bank exposure</div>
-          </div>
-        )}
-
-        {autopsy.peakValuationKES && (
-          <div className="bg-surface/70 border border-surface-border rounded-xl p-4">
-            <div className="flex items-center justify-between text-slate-400 text-xs font-mono uppercase mb-1">
-              <span>Pre-Crisis Peak Equity</span>
-              <Flame className="w-4 h-4 text-amber-400" />
-            </div>
-            <div className="text-xl font-bold font-mono text-slate-200 line-through">
-              {formatKES(autopsy.peakValuationKES)}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">Valuation wiped out</div>
-          </div>
-        )}
-
-        {autopsy.jobsImpacted && (
-          <div className="bg-surface/70 border border-surface-border rounded-xl p-4">
-            <div className="flex items-center justify-between text-slate-400 text-xs font-mono uppercase mb-1">
-              <span>Labor Displacement</span>
-              <Users className="w-4 h-4 text-cyan-400" />
-            </div>
-            <div className="text-xl font-bold font-mono text-cyan-300">
-              {autopsy.jobsImpacted.toLocaleString()}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1">Workers & outgrower families</div>
-          </div>
-        )}
+      <div className="detail-notice border border-amber-800/60 bg-amber-950/20 p-3 text-xs text-amber-200">
+        Financial and employment estimates are withheld pending source audit.
       </div>
 
       {/* Forensic Deep Dive Analysis */}

@@ -12,14 +12,13 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   CircleHelp,
   FileText,
   Bookmark,
   Check,
   ExternalLink,
 } from 'lucide-react';
-import { formatKES, formatSectorLabel } from '../lib/formatters';
+import { formatSectorLabel } from '../lib/formatters';
 
 interface AssetRegistryTableProps {
   initialAssets: Asset[];
@@ -36,14 +35,12 @@ export function AssetRegistryTable({
 }: AssetRegistryTableProps) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState(defaultTab);
-  const [selectedStatus, setSelectedStatus] = useState('All statuses');
   const [selectedSector, setSelectedSector] = useState('All sectors');
   const [selectedCounty, setSelectedCounty] = useState('All counties');
   const [page, setPage] = useState(0);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
   const [moreFilters, setMoreFilters] = useState(false);
-  const [sortDirection, setSortDirection] = useState<'default' | 'asc' | 'desc'>('default');
 
   // Extract unique sectors and counties
   const sectors = useMemo(() => {
@@ -60,15 +57,9 @@ export function AssetRegistryTable({
   const baseAssets = useMemo(() => {
     let list = initialAssets;
     if (autopsiesOnly) {
-      list = list.filter((a) =>
-        ['DEFUNCT', 'LIQUIDATED', 'UNDER_RECEIVERSHIP', 'UNDER_ADMINISTRATION', 'DISTRESSED'].includes(a.status)
-      );
+      list = list.filter((asset) => asset.autopsy !== undefined);
     }
-    if (tab === 'Distressed & defunct') {
-      list = list.filter((a) =>
-        ['DEFUNCT', 'LIQUIDATED', 'UNDER_RECEIVERSHIP', 'UNDER_ADMINISTRATION', 'DISTRESSED'].includes(a.status)
-      );
-    } else if (tab === 'Land benchmarks') {
+    if (tab === 'Land benchmarks') {
       list = list.filter((a) => a.sector === 'REAL_ESTATE_LAND');
     } else if (tab === 'Infrastructure') {
       list = list.filter((a) => a.sector === 'ENERGY_INFRASTRUCTURE');
@@ -77,42 +68,23 @@ export function AssetRegistryTable({
   }, [initialAssets, autopsiesOnly, tab]);
 
   // Filtered list
-  const filtered = useMemo(() => {
-    let list = baseAssets.filter((a) => {
-      const q = query.toLowerCase();
-      const matchesSearch =
-        !query ||
-        a.name.toLowerCase().includes(q) ||
-        (a.legalName && a.legalName.toLowerCase().includes(q)) ||
-        (a.county && a.county.toLowerCase().includes(q)) ||
-        a.sector.toLowerCase().includes(q);
+  const filtered = useMemo(
+    () =>
+      baseAssets.filter((asset) => {
+        const q = query.toLowerCase();
+        const matchesSearch =
+          !query ||
+          asset.name.toLowerCase().includes(q) ||
+          (asset.legalName && asset.legalName.toLowerCase().includes(q)) ||
+          (asset.county && asset.county.toLowerCase().includes(q)) ||
+          asset.sector.toLowerCase().includes(q);
+        const matchesSector = selectedSector === 'All sectors' || asset.sector === selectedSector;
+        const matchesCounty = selectedCounty === 'All counties' || asset.county === selectedCounty;
 
-      const matchesStatus =
-        selectedStatus === 'All statuses' || a.status === selectedStatus;
-
-      const matchesSector =
-        selectedSector === 'All sectors' || a.sector === selectedSector;
-
-      const matchesCounty =
-        selectedCounty === 'All counties' || a.county === selectedCounty;
-
-      return matchesSearch && matchesStatus && matchesSector && matchesCounty;
-    });
-
-    const getVal = (x: Asset) => x.currentValuationKES || x.peakValuationKES || 0;
-
-    if (sortDirection === 'asc') {
-      list = [...list].sort(
-        (a, b) => getVal(a) - getVal(b)
-      );
-    } else if (sortDirection === 'desc') {
-      list = [...list].sort(
-        (a, b) => getVal(b) - getVal(a)
-      );
-    }
-
-    return list;
-  }, [baseAssets, query, selectedStatus, selectedSector, selectedCounty, sortDirection]);
+        return matchesSearch && matchesSector && matchesCounty;
+      }),
+    [baseAssets, query, selectedSector, selectedCounty],
+  );
 
   // Pagination
   const pageSize = compact ? 8 : 12;
@@ -140,11 +112,10 @@ export function AssetRegistryTable({
   };
 
   const exportCSV = () => {
-    const getVal = (x: Asset) => x.currentValuationKES || x.peakValuationKES || 0;
-    const csvHeader = 'Entity,Legal Name,Sector,County,Status,Valuation (KES),Established\n';
+    const csvHeader = 'Recorded Asset Name,Recorded Legal Name,Recorded Sector,Recorded County,Source Audit Status\n';
     const csvRows = filtered
       .map((a) =>
-        `"${a.name}","${a.legalName || ''}","${a.sector}","${a.county}","${a.status}","${getVal(a)}","${a.establishedYear}"`
+        `"${a.name}","${a.legalName || ''}","${a.sector}","${a.county}","Review pending"`
       )
       .join('\n');
     const blob = new Blob([csvHeader + csvRows], { type: 'text/csv' });
@@ -261,25 +232,6 @@ export function AssetRegistryTable({
           ))}
         </select>
 
-        {/* Status dropdown */}
-        <select
-          value={selectedStatus}
-          onChange={(e) => {
-            setSelectedStatus(e.target.value);
-            setPage(0);
-          }}
-          className="filter-select"
-          aria-label="Filter by status"
-        >
-          <option value="All statuses">All statuses</option>
-          <option value="ACTIVE">Operational / Active</option>
-          <option value="DISTRESSED">Distressed / Impaired</option>
-          <option value="UNDER_RECEIVERSHIP">Under Receivership</option>
-          <option value="UNDER_ADMINISTRATION">Under Administration</option>
-          <option value="LIQUIDATED">Liquidated / Dissolved</option>
-          <option value="DEFUNCT">Defunct / Inactive</option>
-        </select>
-
         {/* County Toggle */}
         <button
           type="button"
@@ -318,7 +270,6 @@ export function AssetRegistryTable({
             type="button"
             className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
             onClick={() => {
-              setSelectedStatus('All statuses');
               setSelectedSector('All sectors');
               setSelectedCounty('All counties');
               setQuery('');
@@ -338,36 +289,13 @@ export function AssetRegistryTable({
               <th>ASSET / ENTITY</th>
               <th>SECTOR</th>
               <th>STATUS</th>
-              <th>
-                <button
-                  type="button"
-                  className="sort-button flex items-center gap-1 font-semibold text-[9px] uppercase tracking-wider"
-                  onClick={() =>
-                    setSortDirection((prev) =>
-                      prev === 'desc' ? 'asc' : 'desc'
-                    )
-                  }
-                >
-                  VALUE (KES)
-                  <span className="text-[10px]">
-                    {sortDirection === 'desc' ? '↓' : sortDirection === 'asc' ? '↑' : '↕'}
-                  </span>
-                </button>
-              </th>
-              <th>VERIFICATION</th>
+              <th>FINANCIAL DATA</th>
+              <th>SOURCE AUDIT</th>
               <th className="w-8" />
             </tr>
           </thead>
           <tbody>
             {rows.map((a) => {
-              const val = a.currentValuationKES || a.peakValuationKES || 0;
-              const formattedVal =
-                val === 0
-                  ? '—'
-                  : val >= 1_000_000_000
-                  ? `${(val / 1_000_000_000).toFixed(val % 1_000_000_000 === 0 ? 0 : 1)}B`
-                  : `${(val / 1_000_000).toFixed(0)}M`;
-
               const isDistressed =
                 ['DEFUNCT', 'LIQUIDATED', 'UNDER_RECEIVERSHIP', 'UNDER_ADMINISTRATION', 'DISTRESSED'].includes(a.status);
 
@@ -422,13 +350,13 @@ export function AssetRegistryTable({
                   </td>
 
                   <td className="tabular-nums font-mono font-medium text-foreground">
-                    {formattedVal}
+                    Not audited
                   </td>
 
                   <td>
-                    <span className="verification verified-primary">
-                      <ShieldCheck size={12} />
-                      Verified primary
+                    <span className="verification text-amber-700 dark:text-amber-300">
+                      <CircleHelp size={12} />
+                      Review pending
                     </span>
                   </td>
 
@@ -461,7 +389,6 @@ export function AssetRegistryTable({
             type="button"
             onClick={() => {
               setQuery('');
-              setSelectedStatus('All statuses');
               setSelectedSector('All sectors');
               setSelectedCounty('All counties');
               setTab('All assets');
@@ -554,7 +481,7 @@ export function AssetRegistryTable({
             <div className="detail-notice flex items-center gap-2 p-3 bg-muted/50 rounded border border-border text-xs text-muted-foreground">
               <CircleHelp size={14} className="shrink-0 text-primary" />
               <span>
-                Verified statutory record · High Court / Registrar of Companies / Kenya Gazette.
+                Legacy record under source audit; this notice does not confirm that a specific filing has been checked.
               </span>
             </div>
 
@@ -571,11 +498,9 @@ export function AssetRegistryTable({
 
               <div>
                 <span className="detail-label text-[10px] font-mono text-muted-foreground block mb-0.5">
-                  VALUATION
+                  FINANCIAL DATA
                 </span>
-                <strong className="text-foreground font-mono">
-                  {formatKES(selectedAsset.currentValuationKES || selectedAsset.peakValuationKES)}
-                </strong>
+                <strong className="text-foreground">Not audited</strong>
               </div>
 
               <div>
@@ -603,7 +528,7 @@ export function AssetRegistryTable({
                 INTELLIGENCE SUMMARY
               </span>
               <p className="text-xs text-foreground/90 leading-relaxed">
-                {selectedAsset.summary}
+                Legacy narrative withheld until each material claim is matched to a source.
               </p>
             </div>
 
@@ -611,25 +536,14 @@ export function AssetRegistryTable({
             {selectedAsset.autopsy && (
               <div className="p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 rounded space-y-2 text-xs">
                 <span className="font-semibold text-rose-700 dark:text-rose-400 block">
-                  Autopsy Case Study: {selectedAsset.autopsy.primaryCause.replace(/_/g, ' ')}
+                  Legacy autopsy · source review pending
                 </span>
                 <p className="text-muted-foreground">
-                  {selectedAsset.autopsy.executiveSummary}
+                  Failure classification and narrative are withheld pending source audit.
                 </p>
-                {selectedAsset.autopsy.peakValuationKES && (
-                  <div className="flex justify-between pt-1 border-t border-rose-200/50 dark:border-rose-900/40 text-[11px]">
-                    <span>Peak Valuation:</span>
-                    <strong className="font-mono">{formatKES(selectedAsset.autopsy.peakValuationKES)}</strong>
-                  </div>
-                )}
-                {selectedAsset.autopsy.debtAtCollapseKES && (
-                  <div className="flex justify-between text-[11px]">
-                    <span>Debt at Collapse:</span>
-                    <strong className="font-mono text-amber-600 dark:text-amber-400">
-                      {formatKES(selectedAsset.autopsy.debtAtCollapseKES)}
-                    </strong>
-                  </div>
-                )}
+                <p className="text-[11px] text-muted-foreground border-t border-rose-200/50 dark:border-rose-900/40 pt-1">
+                  Financial and impact estimates are withheld pending source audit.
+                </p>
               </div>
             )}
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { VerificationLevel } from '@salamanda/shared-types';
-import { ShieldCheck, ShieldAlert, AlertTriangle, HelpCircle } from 'lucide-react';
+import { ShieldAlert, AlertTriangle, HelpCircle } from 'lucide-react';
 
 interface VerificationBadgeProps {
   level: VerificationLevel;
@@ -11,24 +11,14 @@ interface VerificationBadgeProps {
 export function VerificationBadge({ level, className = '', showIcon = true }: VerificationBadgeProps) {
   switch (level) {
     case 'VERIFIED_PRIMARY':
-      return (
-        <span
-          className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded border bg-emerald-950/40 text-emerald-300 border-emerald-800/60 ${className}`}
-          title="Verified via primary gazette, audited regulatory filing, or judicial record"
-        >
-          {showIcon && <ShieldCheck className="w-3 h-3 text-emerald-400" />}
-          <span>VERIFIED PRIMARY</span>
-        </span>
-      );
-
     case 'VERIFIED_SECONDARY':
       return (
         <span
-          className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded border bg-sky-950/40 text-sky-300 border-sky-800/60 ${className}`}
-          title="Verified via cross-referenced investigative reporting, corporate disclosure, or secondary indices"
+          className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded border bg-amber-950/40 text-amber-200 border-amber-800/60 ${className}`}
+          title="Legacy verification label; source audit is pending"
         >
-          {showIcon && <ShieldCheck className="w-3 h-3 text-sky-400" />}
-          <span>VERIFIED SECONDARY</span>
+          {showIcon && <AlertTriangle className="w-3 h-3 text-amber-400" />}
+          <span>SOURCE REVIEW PENDING</span>
         </span>
       );
 

@@ -3,20 +3,14 @@ import Link from 'next/link';
 import { Asset } from '@salamanda/shared-types';
 import { StatusBadge } from './ui/StatusBadge';
 import { SourceBadge } from './ui/SourceBadge';
-import { formatKES, formatAssetClassLabel, formatSectorLabel, formatCauseLabel } from '../lib/formatters';
-import { MapPin, Calendar, ArrowUpRight, AlertOctagon, TrendingUp } from 'lucide-react';
+import { formatAssetClassLabel, formatSectorLabel, formatCauseLabel } from '../lib/formatters';
+import { ArrowUpRight, AlertOctagon } from 'lucide-react';
 
 interface AssetCardProps {
   asset: Asset;
 }
 
 export function AssetCard({ asset }: AssetCardProps) {
-  const isDeadOrDistressed =
-    asset.status === 'LIQUIDATED' ||
-    asset.status === 'DEFUNCT' ||
-    asset.status === 'UNDER_RECEIVERSHIP' ||
-    asset.status === 'UNDER_ADMINISTRATION';
-
   return (
     <div className="group relative bg-surface/70 hover:bg-surface border border-surface-border hover:border-slate-700 rounded-lg p-5 transition-all flex flex-col justify-between">
       <div>
@@ -53,35 +47,12 @@ export function AssetCard({ asset }: AssetCardProps) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-2.5">
           <span className="text-slate-300 font-medium">{formatSectorLabel(asset.sector)}</span>
           <span>•</span>
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-slate-500" />
-            {asset.county}
-          </span>
-          {asset.googleMapsUrl && (
-            <>
-              <span>•</span>
-              <a
-                href={asset.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
-                title="View physical coordinates on Google Maps"
-              >
-                Maps GPS ↗
-              </a>
-            </>
-          )}
-          <span>•</span>
-          <span className="flex items-center gap-1">
-            <Calendar className="w-3 h-3 text-slate-500" />
-            Est. {asset.establishedYear}
-            {asset.defunctYear && ` - ${asset.defunctYear}`}
-          </span>
+          <span>Location and dates review pending</span>
         </div>
 
         {/* Summary Description */}
         <p className="text-xs text-slate-300 line-clamp-3 mt-3 leading-relaxed">
-          {asset.summary}
+          Legacy summary withheld pending claim-by-claim source audit.
         </p>
 
         {/* Autopsy Cause Highlight */}
@@ -89,10 +60,10 @@ export function AssetCard({ asset }: AssetCardProps) {
           <div className="mt-3.5 p-2.5 rounded-lg bg-rose-950/20 border border-rose-900/40 text-xs">
             <div className="flex items-center gap-1.5 text-rose-400 font-semibold mb-1">
               <AlertOctagon className="w-3.5 h-3.5" />
-              <span>Autopsy: {formatCauseLabel(asset.autopsy.primaryCause)}</span>
+              <span>Legacy autopsy · review pending</span>
             </div>
             <p className="text-rose-200/80 text-[11px] line-clamp-2">
-              {asset.autopsy.executiveSummary}
+              Findings are withheld until each claim is checked against its cited source.
             </p>
           </div>
         )}
@@ -100,49 +71,12 @@ export function AssetCard({ asset }: AssetCardProps) {
 
       {/* Footer Metrics & Citations */}
       <div className="mt-5 pt-4 border-t border-surface-border/60">
-        <div className="flex items-end justify-between mb-3">
-          <div>
-            <span className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block">
-              {asset.assetClass === 'LAND_BENCHMARK'
-                ? 'Current Benchmark / Acre'
-                : isDeadOrDistressed
-                ? 'Peak Valuation (Pre-Collapse)'
-                : 'Current Valuation'}
-            </span>
-            <span
-              className={`text-base font-bold font-mono tracking-tight ${
-                isDeadOrDistressed ? 'text-slate-300 line-through' : 'text-emerald-400'
-              }`}
-            >
-              {formatKES(isDeadOrDistressed ? asset.peakValuationKES : asset.currentValuationKES)}
-            </span>
-          </div>
-
-          {asset.debtExposureKES ? (
-            <div className="text-right">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-rose-400 block">
-                Debt / Liabilities
-              </span>
-              <span className="text-xs font-bold font-mono text-rose-400">
-                {formatKES(asset.debtExposureKES)}
-              </span>
-            </div>
-          ) : asset.peakValuationKES && !isDeadOrDistressed ? (
-            <div className="text-right">
-              <span className="text-[10px] uppercase font-mono tracking-wider text-slate-400 block">
-                Peak Valuation
-              </span>
-              <span className="text-xs font-mono text-slate-400">
-                {formatKES(asset.peakValuationKES)}
-              </span>
-            </div>
-          ) : null}
-        </div>
+        <p className="mb-3 text-[10px] font-mono text-amber-300">Financial metrics withheld pending source audit.</p>
 
         {/* Primary Source Citation Badge */}
         {asset.primaryCitations[0] && (
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[10px] text-slate-500 font-mono">Primary Record:</span>
+            <span className="text-[10px] text-slate-500 font-mono">Source listed · audit pending:</span>
             <SourceBadge
               tier={asset.primaryCitations[0].tier}
               title={asset.primaryCitations[0].title}

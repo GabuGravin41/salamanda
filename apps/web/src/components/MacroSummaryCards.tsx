@@ -1,7 +1,7 @@
 import React from 'react';
 import { MacroMetrics } from '@salamanda/shared-types';
-import { formatKES, formatCauseLabel } from '../lib/formatters';
-import { TrendingDown, AlertTriangle, Layers, Building2, Flame } from 'lucide-react';
+import { formatCauseLabel } from '../lib/formatters';
+import { TrendingDown, AlertTriangle, Layers, Building2 } from 'lucide-react';
 
 interface MacroSummaryCardsProps {
   metrics: MacroMetrics;
@@ -13,11 +13,11 @@ export function MacroSummaryCards({ metrics }: MacroSummaryCardsProps) {
       {/* Total Tracked Value */}
       <div className="bg-surface/70 border border-surface-border rounded-lg p-5">
         <div className="flex items-center justify-between text-slate-400 mb-1">
-          <span className="text-[11px] font-mono uppercase tracking-wider">Total Tracked Capital</span>
+          <span className="text-[11px] font-mono uppercase tracking-wider">Legacy capital claims</span>
           <Layers className="w-3.5 h-3.5 text-slate-500" />
         </div>
         <div className="text-2xl font-bold tracking-tight text-white font-mono">
-          {formatKES(metrics.totalTrackedCapitalKES)}
+          Not audited
         </div>
         <div className="text-xs text-slate-400 mt-2">
           <span className="text-slate-300 font-medium">{metrics.totalAssetsTracked} physical & corporate assets</span>
@@ -31,7 +31,7 @@ export function MacroSummaryCards({ metrics }: MacroSummaryCardsProps) {
           <TrendingDown className="w-3.5 h-3.5 text-rose-400" />
         </div>
         <div className="text-2xl font-bold tracking-tight text-rose-400 font-mono">
-          {formatKES(metrics.totalDestroyedCapitalKES)}
+          Not audited
         </div>
         <div className="text-xs text-slate-400 mt-2">
           <span>Liquidated enterprise value</span>
@@ -45,7 +45,7 @@ export function MacroSummaryCards({ metrics }: MacroSummaryCardsProps) {
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
         </div>
         <div className="text-2xl font-bold tracking-tight text-amber-300 font-mono">
-          {formatKES(metrics.totalDistressedDebtKES)}
+          Not audited
         </div>
         <div className="text-xs text-slate-400 mt-2">
           <span>Unpaid claims & debt exposure</span>
@@ -55,14 +55,14 @@ export function MacroSummaryCards({ metrics }: MacroSummaryCardsProps) {
       {/* Top Failure Cause */}
       <div className="bg-surface/70 border border-surface-border rounded-lg p-5">
         <div className="flex items-center justify-between text-slate-400 mb-1">
-          <span className="text-[11px] font-mono uppercase tracking-wider">Leading Autopsy Cause</span>
+          <span className="text-[11px] font-mono uppercase tracking-wider">Failure classifications</span>
           <Building2 className="w-3.5 h-3.5 text-slate-500" />
         </div>
         <div className="text-base font-bold tracking-tight text-white truncate mt-1">
-          {metrics.topFailureCauses[0] ? formatCauseLabel(metrics.topFailureCauses[0].cause) : 'Debt Overleverage'}
+          Review pending
         </div>
         <div className="text-xs text-slate-400 mt-2">
-          <span>80% driven by fraud and debt leverage</span>
+          <span>Cause rankings withheld pending evidence review</span>
         </div>
       </div>
     </div>

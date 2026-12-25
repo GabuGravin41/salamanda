@@ -26,10 +26,28 @@ export function Navbar() {
             {/* Main Navigation */}
             <nav className="hidden md:flex items-center gap-1 text-[13px] text-muted-foreground">
               <Link
+                href="/"
+                className="px-3 py-1.5 rounded-md hover:text-foreground hover:bg-surface-hover transition-colors font-medium text-foreground"
+              >
+                Capital Terminal
+              </Link>
+              <Link
+                href="/#bonds"
+                className="px-3 py-1.5 rounded-md hover:text-foreground hover:bg-surface-hover transition-colors"
+              >
+                Bonds & IFBs
+              </Link>
+              <Link
+                href="/#mmf"
+                className="px-3 py-1.5 rounded-md hover:text-foreground hover:bg-surface-hover transition-colors"
+              >
+                MMF Rates
+              </Link>
+              <Link
                 href="/assets"
                 className="px-3 py-1.5 rounded-md hover:text-foreground hover:bg-surface-hover transition-colors"
               >
-                Assets
+                Real Economy Assets
               </Link>
               <Link
                 href="/autopsies"

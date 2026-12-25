@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X, ArrowUpRight, MapPin, Building2, ShieldCheck } from 'lucide-react';
 import type { Asset, InstitutionalPlayer } from '@salamanda/shared-types';
-import { formatKES, formatSectorLabel } from '../lib/formatters';
+import { formatSectorLabel } from '../lib/formatters';
 import { rankSearchResults, SearchField } from '../lib/search-ranking';
 
 interface SearchResult {
@@ -15,7 +15,6 @@ interface SearchResult {
   searchFields: SearchField[];
   destination: string;
   status?: string;
-  valuationKES?: number;
 }
 
 interface GlobalSearchDialogProps {
@@ -69,7 +68,6 @@ export function GlobalSearchDialog({ isOpen, onClose }: GlobalSearchDialogProps)
               ],
               destination: `/assets/${asset.slug}`,
               status: asset.status,
-              valuationKES: asset.currentValuationKES || asset.peakValuationKES || 0,
             }));
             const players: SearchResult[] = (playerResult.status === 'fulfilled'
               ? playerResult.value.data ?? []
@@ -184,14 +182,6 @@ export function GlobalSearchDialog({ isOpen, onClose }: GlobalSearchDialogProps)
                   <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                     {r.type === 'asset' ? <MapPin size={9} /> : <Building2 size={9} />}
                     <span>{r.detail}</span>
-                    {r.valuationKES ? (
-                      <>
-                        <span>·</span>
-                        <span className="font-mono text-foreground font-medium">
-                          {formatKES(r.valuationKES)}
-                        </span>
-                      </>
-                    ) : null}
                   </div>
                 </div>
 
@@ -213,7 +203,7 @@ export function GlobalSearchDialog({ isOpen, onClose }: GlobalSearchDialogProps)
           <span>{catalog.length} economic records and power-player profiles</span>
           <span className="flex items-center gap-1">
             <ShieldCheck size={11} className="text-primary" />
-            Audited Kenyan filings
+            Legacy source status varies by record
           </span>
         </div>
       </div>

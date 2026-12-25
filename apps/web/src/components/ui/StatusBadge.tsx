@@ -1,8 +1,9 @@
 import React from 'react';
 import { OperationalStatus } from '@salamanda/shared-types';
+import { CircleHelp } from 'lucide-react';
 
 interface StatusBadgeProps {
-  status: OperationalStatus;
+  status?: OperationalStatus;
   className?: string;
 }
 
@@ -61,15 +62,14 @@ const statusConfig: Record<
   },
 };
 
-export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
-  const config = statusConfig[status] || statusConfig.ACTIVE;
+export function StatusBadge({ className = '' }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${config.bg} ${config.text} ${config.border} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-amber-950/30 text-amber-300 border-amber-800/50 ${className}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot} animate-pulse`} />
-      {config.label}
+      <CircleHelp className="w-3 h-3" />
+      Status review pending
     </span>
   );
 }

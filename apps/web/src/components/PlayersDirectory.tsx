@@ -9,7 +9,6 @@ import {
   CircleHelp,
   X,
 } from 'lucide-react';
-import { formatKES } from '../lib/formatters';
 import { rankSearchResults } from '../lib/search-ranking';
 
 interface PlayersDirectoryProps {
@@ -102,24 +101,15 @@ export function PlayersDirectory({ initialPlayers, initialQuery = '' }: PlayersD
 
               <h2>{p.name}</h2>
               <p className="person-name">
-                {p.leadership || 'Leadership group'}
+                Reported leadership · review pending
               </p>
 
               <div className="holdings">
-                <span className="detail-label">KEY HOLDINGS / INTERESTS</span>
+                <span className="detail-label">REPORTED INTERESTS · REVIEW PENDING</span>
                 <p>
-                  {p.keyHoldings.map((h) => h.assetName).join(' · ') || 'No equity holdings disclosed in cited sources.'}
+                  {p.keyHoldings.map((holding) => holding.assetName).join(' · ') || 'No interests listed.'}
                 </p>
               </div>
-
-              {p.estimatedCapitalMovedKES ? (
-                <div className="mt-3 text-xs flex justify-between border-t border-border pt-2 text-muted-foreground">
-                  <span>Tracked capital:</span>
-                  <strong className="font-mono text-foreground">
-                    {formatKES(p.estimatedCapitalMovedKES)}
-                  </strong>
-                </div>
-              ) : null}
             </div>
 
             <button
@@ -177,7 +167,7 @@ export function PlayersDirectory({ initialPlayers, initialQuery = '' }: PlayersD
             <div className="detail-notice flex items-center gap-2 p-3 bg-muted/50 rounded border border-border text-xs text-muted-foreground">
               <CircleHelp size={14} className="shrink-0 text-primary" />
               <span>
-                Audited High Court rulings, Parliamentary Hansard, and official Registrar CR12 records.
+                Legacy profile and citations are under source-level review. Ownership, roles, and location have not been independently confirmed here.
               </span>
             </div>
 
@@ -189,31 +179,27 @@ export function PlayersDirectory({ initialPlayers, initialQuery = '' }: PlayersD
                 {selected.keyHoldings.map((h, idx) => (
                   <div key={idx} className="flex justify-between text-xs py-1 border-b border-border">
                     <span className="font-semibold text-foreground">{h.assetName}</span>
-                    <span className="text-muted-foreground">{h.stakeOrRole}</span>
+                    <span className="text-muted-foreground">Reported interest · review pending</span>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="detail-pair flex justify-between py-2 border-t border-border text-xs">
-              <span className="text-muted-foreground">Headquarters</span>
+              <span className="text-muted-foreground">Recorded headquarters · review pending</span>
               <strong className="text-foreground">{selected.headquarters || 'Kenya'}</strong>
             </div>
 
             <div className="detail-pair flex justify-between py-2 border-t border-border text-xs">
               <span className="text-muted-foreground">Verification status</span>
               <strong className="text-primary font-medium">
-                {selected.verificationLevel === 'VERIFIED_PRIMARY'
-                  ? 'Verified Primary (Statutory records)'
-                  : selected.verificationLevel === 'VERIFIED_SECONDARY'
-                  ? 'Corroborated Secondary'
-                  : 'Market Speculation Tagged'}
+                Review pending
               </strong>
             </div>
 
             <div className="space-y-1 pt-2 border-t border-border">
               <span className="detail-label text-[10px] font-mono text-muted-foreground block">
-                BACKGROUND INTELLIGENCE
+                LEGACY SUMMARY · REVIEW PENDING
               </span>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {selected.summary}

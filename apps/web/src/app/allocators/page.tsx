@@ -17,7 +17,7 @@ export default async function AllocatorsPage() {
           <div className="page-eyebrow">INSTITUTIONAL CAPITAL MANDATES</div>
           <h1>Capital allocators</h1>
           <p>
-            Understand the deployment mandates, balance sheet scale, and ticket sizes of Kenya’s institutional pools.
+            Profiles will be published after mandate, balance-sheet, and ticket-size sources are verified.
           </p>
         </div>
       </div>

@@ -2,19 +2,36 @@ import { AutopsyCauseCategory, AssetClass, Sector } from '@salamanda/shared-type
 
 export function formatKES(amount?: number | null): string {
   if (amount === undefined || amount === null) return 'N/A';
-  if (amount === 0) return 'KES 0 (Wiped out)';
+  if (amount === 0) return 'KES 0';
 
   const abs = Math.abs(amount);
   if (abs >= 1_000_000_000_000) {
-    return `KES ${(amount / 1_000_000_000_000).toFixed(1)}T`;
+    return `KES ${(amount / 1_000_000_000_000).toFixed(2)}T`;
   }
   if (abs >= 1_000_000_000) {
-    return `KES ${(amount / 1_000_000_000).toFixed(1)}B`;
+    return `KES ${(amount / 1_000_000_000).toFixed(2)}B`;
   }
   if (abs >= 1_000_000) {
-    return `KES ${(amount / 1_000_000).toFixed(1)}M`;
+    return `KES ${(amount / 1_000_000).toFixed(2)}M`;
   }
-  return `KES ${amount.toLocaleString('en-KE')}`;
+  return `KES ${Math.round(amount).toLocaleString('en-KE')}`;
+}
+
+export function formatExactKES(amount?: number | null): string {
+  if (amount === undefined || amount === null || !Number.isFinite(amount)) return 'N/A';
+  return `KES ${Math.round(amount).toLocaleString('en-KE')}`;
+}
+
+export function formatShortDate(isoDate?: string | null): string {
+  if (!isoDate) return 'Not supplied';
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return 'Not supplied';
+  return d.toLocaleDateString('en-KE', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    timeZone: 'Africa/Nairobi',
+  });
 }
 
 export function formatCauseLabel(cause: AutopsyCauseCategory): string {

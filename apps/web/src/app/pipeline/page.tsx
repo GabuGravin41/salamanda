@@ -19,7 +19,7 @@ export default async function PipelinePage() {
         <div>
           <div className="page-eyebrow">CAPITAL / TURNAROUND OPPORTUNITIES</div>
           <h1>Deal pipeline & allocators</h1>
-          <p>Stranded potential. Structured opportunities. The institutional capital to move forward.</p>
+          <p>Source-verified investment briefs are withheld until evidence supports the claims.</p>
         </div>
       </div>
 

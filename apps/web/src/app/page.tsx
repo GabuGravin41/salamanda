@@ -1,178 +1,148 @@
 import React from 'react';
 import Link from 'next/link';
-import { getAssets, getMacroMetrics } from '@salamanda/database';
-import { formatKES } from '../lib/formatters';
 import {
-  Building2,
-  ArrowDownRight,
   Landmark,
-  GitBranch,
-  ShieldCheck,
-  Search,
-  ExternalLink,
-  MapPin,
-  ArrowUpRight,
   TrendingUp,
-  FileText,
-  Users,
+  ShieldCheck,
+  Percent,
+  ArrowRight,
+  Scale,
 } from 'lucide-react';
-import { AssetRegistryTable } from '../components/AssetRegistryTable';
-import { KenyaAssetMap } from '../components/KenyaAssetMap';
+import {
+  getActiveBonds,
+  getLatestMMFRates,
+  getLatestMacroBenchmark,
+  getLatestTBillAuctions,
+} from '@salamanda/database';
+import { BondPricingExplorer } from '../components/BondPricingExplorer';
+import { MMFLeaderboard } from '../components/MMFLeaderboard';
+import { formatShortDate } from '../lib/formatters';
 
-export const revalidate = 60; // ISR cache revalidation
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [assets, metrics] = await Promise.all([
-    getAssets(),
-    getMacroMetrics(),
+  const [bonds, mmfRates, macro, tbillAuctions] = await Promise.all([
+    getActiveBonds(),
+    getLatestMMFRates(),
+    getLatestMacroBenchmark(),
+    getLatestTBillAuctions(3),
   ]);
+
+  const topMMF = mmfRates[0] ?? null;
+  const topIFB = bonds.find((b) => b.bondType === 'IFB') ?? null;
+  const tbill364 =
+    tbillAuctions.find((a) => a.tenorDays === 364)?.weightedAverageRate ??
+    macro?.tbill364Day ??
+    null;
 
   return (
     <div className="space-y-8">
-      {/* Editorial Page Heading */}
-      <div className="page-heading">
+      {/* Editorial Broadsheet Page Heading */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-foreground/80 pb-6">
         <div>
-          <div className="page-eyebrow">THE REAL ECONOMY, IN FOCUS</div>
-          <h1>Economic intelligence</h1>
-          <p>A clear view of Kenya’s assets, capital, and the forces behind them.</p>
-        </div>
-        <div className="hidden sm:flex items-center gap-2 border border-border bg-card rounded px-3 py-1.5 text-xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block" />
-          <span className="font-medium">Kenya Macro Synthesis</span>
-        </div>
-      </div>
-
-      {/* Institutional Metric Strip */}
-      <div className="metrics-grid">
-        <div className="metric">
-          <div className="metric-label">
-            <span>Total capital tracked</span>
-            <Building2 size={15} />
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-primary font-semibold">
+            <span>SALAMANDA · FREE KENYA REAL-ECONOMY &amp; GAZETTE DISPATCH</span>
           </div>
-          <div className="metric-value">
-            {formatKES(metrics.totalTrackedCapitalKES)}
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change">
-              <ArrowUpRight size={12} className="inline mr-0.5" />
-              {metrics.totalAssetsTracked} assets
-            </span>
-            <p>Across the real economy</p>
-          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-foreground mt-1.5">
+            Kenya Markets, Yields &amp; Gazette Ledger
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-2xl">
+            Source-verified CBK Treasury Bills, Tax-Equivalent IFB spreads, CMA-licensed MMFs, NSE
+            dividend schedules, corporate autopsies, and Kenya Gazette notices — free to read.
+          </p>
         </div>
 
-        <div className="metric">
-          <div className="metric-label">
-            <span>Enterprise value destroyed</span>
-            <ArrowDownRight size={15} />
-          </div>
-          <div className="metric-value">
-            {formatKES(metrics.totalDestroyedCapitalKES)}
-          </div>
-          <div className="metric-bottom">
-            <span className="text-rose-600 font-semibold text-[10px]">
-              Forensic autopsies
-            </span>
-            <p>Liquidated entities</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Distressed debt exposure</span>
-            <Landmark size={15} />
-          </div>
-          <div className="metric-value">
-            {formatKES(metrics.totalDistressedDebtKES)}
-          </div>
-          <div className="metric-bottom">
-            <span className="text-amber-600 font-semibold text-[10px]">
-              Creditor claims
-            </span>
-            <p>Unpaid arrears & loans</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Turnaround pipeline</span>
-            <GitBranch size={15} />
-          </div>
-          <div className="metric-value">KES 17.0B</div>
-          <div className="metric-bottom">
-            <Link
-              href="/pipeline"
-              className="text-primary hover:underline text-[10px] font-semibold flex items-center gap-1"
-            >
-              <span>View pipeline</span>
-              <ArrowUpRight size={11} />
-            </Link>
-            <p>4 structured opportunities</p>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/gazette"
+            className="inline-flex items-center gap-1.5 rounded border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+          >
+            Kenya Gazette Desk
+            <ArrowRight size={12} />
+          </Link>
+          <Link
+            href="/compare"
+            className="inline-flex items-center gap-1.5 rounded bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            <Scale size={13} />
+            Compare Net Yields
+            <ArrowRight size={12} />
+          </Link>
         </div>
       </div>
 
-      {/* Main Two-Column Institutional Grid */}
-      <div className="overview-grid">
-        {/* Left Column: Institutional Asset Registry Table */}
-        <AssetRegistryTable initialAssets={assets} compact={true} />
+      {/* Institutional Capital Metric Strip (100% DB-backed, never hardcoded) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-card border border-border rounded-lg p-5 space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground text-xs">
+            <span>CBK Policy Rate (CBR)</span>
+            <Landmark size={15} className="text-primary" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-foreground">
+            {macro?.cbkCentralBankRate !== null && macro?.cbkCentralBankRate !== undefined
+              ? `${macro.cbkCentralBankRate.toFixed(2)}%`
+              : 'Not ingested'}
+          </div>
+          <p className="text-[10px] text-muted-foreground font-mono">
+            {macro ? `As of ${formatShortDate(macro.recordDate)}` : 'Awaiting CBK macro sync'}
+          </p>
+        </div>
 
-        {/* Right Column: Economic Landscape & Live Feed */}
-        <aside className="intelligence-rail space-y-6">
-          <section className="economy-map">
-            <div className="rail-heading">
-              <h3>The economic landscape</h3>
-              <span className="text-[10px] font-semibold text-primary">KENYA</span>
-            </div>
+        <div className="bg-card border border-border rounded-lg p-5 space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground text-xs">
+            <span>Top MMF Effective Yield</span>
+            <TrendingUp size={15} className="text-emerald-500" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            {topMMF ? `${topMMF.effectiveAnnualRate.toFixed(2)}%` : 'Not ingested'}
+          </div>
+          <p className="text-[10px] text-muted-foreground font-mono">
+            {topMMF
+              ? `${topMMF.fundName} · Net ${topMMF.netEffectiveRate.toFixed(2)}%`
+              : 'Awaiting CMA MMF rate sync'}
+          </p>
+        </div>
 
-            {/* Real Interactive Kenya Asset Map */}
-            <div className="mt-3">
-              <KenyaAssetMap assets={assets} compact={true} />
-            </div>
-          </section>
+        <div className="bg-card border border-border rounded-lg p-5 space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground text-xs">
+            <span>Peak IFB Tax-Equivalent</span>
+            <ShieldCheck size={15} className="text-emerald-500" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-foreground">
+            {topIFB?.taxEquivalentYield !== null && topIFB?.taxEquivalentYield !== undefined
+              ? `${topIFB.taxEquivalentYield.toFixed(2)}%`
+              : 'Not ingested'}
+          </div>
+          <p className="text-[10px] text-muted-foreground font-mono">
+            {topIFB ? `${topIFB.issueNumber} · 0% Tax-Exempt` : 'Awaiting CBK bond sync'}
+          </p>
+        </div>
 
-          {/* Intelligence Feed */}
-          <section className="space-y-3 pt-2">
-            <div className="rail-heading">
-              <h3>Intelligence dossiers</h3>
-              <span className="text-[9px] font-mono text-primary">CURATED</span>
-            </div>
-
-            <Link href="/autopsies" className="feed-item">
-              <div className="feed-icon">
-                <FileText size={14} />
-              </div>
-              <div>
-                <span className="feed-type">CORPORATE AUTOPSY</span>
-                <h4>Mumias Sugar: Receivership trajectory</h4>
-                <p>KES 12.5B creditor exposure</p>
-              </div>
-            </Link>
-
-            <Link href="/pipeline" className="feed-item">
-              <div className="feed-icon">
-                <GitBranch size={14} />
-              </div>
-              <div>
-                <span className="feed-type">TURNAROUND DEAL</span>
-                <h4>Webuye Paper line expansion</h4>
-                <p>KES 3.5B capital tranche</p>
-              </div>
-            </Link>
-
-            <Link href="/players" className="feed-item">
-              <div className="feed-icon">
-                <Users size={14} />
-              </div>
-              <div>
-                <span className="feed-type">POWER PLAYERS</span>
-                <h4>Industrial conglomerates dossier</h4>
-                <p>10 major ownership profiles</p>
-              </div>
-            </Link>
-          </section>
-        </aside>
+        <div className="bg-card border border-border rounded-lg p-5 space-y-2">
+          <div className="flex items-center justify-between text-muted-foreground text-xs">
+            <span>364-Day T-Bill (Gross)</span>
+            <Percent size={15} className="text-primary" />
+          </div>
+          <div className="text-2xl font-mono font-bold text-foreground">
+            {tbill364 !== null ? `${tbill364.toFixed(2)}%` : 'Not ingested'}
+          </div>
+          <p className="text-[10px] text-muted-foreground font-mono">
+            {tbill364 !== null
+              ? `Net: ${(tbill364 * 0.85).toFixed(2)}% (after 15% WHT)`
+              : 'Awaiting CBK auction sync'}
+          </p>
+        </div>
       </div>
+
+      {/* Primary Tool: Sovereign Bond & IFB Pricing Engine */}
+      <section className="space-y-3">
+        <BondPricingExplorer bonds={bonds} />
+      </section>
+
+      {/* Secondary Tool: Daily MMF Leaderboard */}
+      <section className="space-y-3">
+        <MMFLeaderboard rates={mmfRates} />
+      </section>
     </div>
   );
 }

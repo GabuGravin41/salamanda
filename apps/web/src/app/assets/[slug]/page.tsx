@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAssetBySlug } from '@salamanda/database';
-import { formatKES, formatAssetClassLabel, formatSectorLabel } from '../../../lib/formatters';
+import { formatAssetClassLabel, formatSectorLabel } from '../../../lib/formatters';
 import {
   ArrowLeft,
   MapPin,
@@ -117,33 +117,16 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
             </div>
           </div>
 
-          {/* Key Capital Metrics Card */}
+          {/* Financial data is withheld until the legacy seed audit is complete. */}
           <div className="p-4 bg-muted/40 border border-border rounded min-w-[240px] space-y-3">
             <div>
-              <span className="detail-label">
-                {asset.assetClass === 'LAND_BENCHMARK'
-                  ? 'PRICE PER ACRE (2024)'
-                  : isDeadOrDistressed
-                  ? 'PEAK VALUATION'
-                  : 'ENTERPRISE VALUATION'}
-              </span>
-              <span className="text-2xl font-bold font-mono text-foreground">
-                {formatKES(isDeadOrDistressed ? asset.peakValuationKES : asset.currentValuationKES)}
-              </span>
+              <span className="detail-label">FINANCIAL DATA</span>
+              <span className="text-lg font-semibold text-foreground">Not audited</span>
             </div>
-
-            {asset.debtExposureKES ? (
-              <div className="pt-2 border-t border-border">
-                <span className="detail-label">CREDITOR LIABILITIES</span>
-                <span className="text-sm font-bold font-mono text-foreground">
-                  {formatKES(asset.debtExposureKES)}
-                </span>
-              </div>
-            ) : null}
 
             {asset.headquarters && (
               <div className="pt-2 border-t border-border text-xs text-muted-foreground">
-                <span className="detail-label">PHYSICAL SITE</span>
+                <span className="detail-label">RECORDED LOCATION · REVIEW PENDING</span>
                 <span className="text-foreground">{asset.headquarters}</span>
               </div>
             )}
@@ -152,9 +135,9 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
 
         {/* Operational Overview Narrative */}
         <div className="pt-4 border-t border-border space-y-2">
-          <span className="detail-label">OPERATIONAL SUMMARY</span>
+          <span className="detail-label">LEGACY SUMMARY · REVIEW PENDING</span>
           <p className="text-xs text-foreground/90 leading-relaxed max-w-3xl">
-            {asset.summary}
+            Legacy narrative withheld until each material claim is matched to a source.
           </p>
         </div>
       </article>
@@ -166,22 +149,15 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
             <div className="flex items-center gap-2">
               <Activity size={16} className="text-primary" />
               <h2 className="text-base font-semibold text-foreground">
-                Forensic Failure Autopsy
+                Legacy Autopsy · Review Pending
               </h2>
             </div>
-            <span className="verification verified-primary">
-              <ShieldCheck size={12} />
-              Verified liquidation filing
-            </span>
+            <span className="verification text-amber-700 dark:text-amber-300">Source review pending</span>
           </div>
 
           <div className="p-3 bg-muted/40 rounded border border-border text-xs space-y-2">
-            <span className="detail-label">PRIMARY FAILURE MODE</span>
-            <p className="font-semibold text-foreground">
-              {asset.autopsy.primaryCause.replace(/_/g, ' ')}
-            </p>
             <p className="text-muted-foreground leading-relaxed">
-              {asset.autopsy.executiveSummary}
+              Failure classifications, narrative analysis, and feasibility conclusions are withheld until reviewed against the cited source documents.
             </p>
           </div>
 
@@ -203,7 +179,7 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
             <div className="flex items-center gap-2">
               <ShieldCheck size={16} className="text-primary" />
               <h2 className="text-base font-semibold text-foreground">
-                Primary Citations Audit Trail
+                Listed Source References · Audit Pending
               </h2>
             </div>
             <span className="count-badge">
@@ -221,8 +197,8 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
                   <strong className="text-xs font-semibold text-foreground">
                     {cit.title}
                   </strong>
-                  <span className="verification verified-primary">
-                    {cit.referenceNumber || 'Statutory Filing'}
+                  <span className="verification text-amber-700 dark:text-amber-300">
+                    Audit pending
                   </span>
                 </div>
 
@@ -232,11 +208,7 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
                   <span>Date: {cit.publicationDate}</span>
                 </div>
 
-                {cit.keyExcerpt && (
-                  <p className="text-xs text-muted-foreground italic bg-muted/50 p-2.5 rounded border-l-2 border-primary mt-1">
-                    "{cit.keyExcerpt}"
-                  </p>
-                )}
+                {cit.keyExcerpt && <p className="text-xs text-muted-foreground mt-1">Excerpt withheld pending source comparison.</p>}
 
                 {cit.url && (
                   <div className="pt-1">

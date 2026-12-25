@@ -22,58 +22,8 @@ export default async function InfrastructurePage() {
         </div>
       </div>
 
-      <div className="metrics-grid">
-        <div className="metric">
-          <div className="metric-label">
-            <span>IFB1/2024/8.5 Bond</span>
-          </div>
-          <div className="metric-value">
-            KES 240.9<span>B</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change positive">18.46% coupon</span>
-            <p>Oversubscribed 412%</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Nairobi Expressway</span>
-          </div>
-          <div className="metric-value">
-            KES 88.0<span>B</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change">30-Year BOT</span>
-            <p>CRBC / Moja concession</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>SGR Phase 1 & 2A</span>
-          </div>
-          <div className="metric-value">
-            KES 477.0<span>B</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change">Freight & Passenger</span>
-            <p>Mombasa – Naivasha Corridor</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Lake Turkana Wind</span>
-          </div>
-          <div className="metric-value">
-            KES 70.0<span>B</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change positive">310 MW Capacity</span>
-            <p>Largest wind farm in Africa</p>
-          </div>
-        </div>
+      <div className="detail-notice border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+        Legacy infrastructure and sovereign figures are withheld pending verification against current Treasury, regulator, and operator documents.
       </div>
 
       <AssetRegistryTable initialAssets={infraAssets} defaultTab="Infrastructure" />

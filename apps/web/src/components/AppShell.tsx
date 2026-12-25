@@ -5,21 +5,21 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
-  Building2,
-  Fingerprint,
-  Users,
   Landmark,
-  GitBranch,
+  TrendingUp,
+  Percent,
+  CalendarDays,
+  CalendarRange,
+  BellRing,
+  Scale,
   ShieldCheck,
   Search,
   Menu,
-  Globe2,
   ExternalLink,
-  MapPin,
-  Bookmark,
   Bell,
   Settings2,
   CircleHelp,
+  Newspaper,
   X,
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
@@ -27,19 +27,19 @@ import { GlobalSearchDialog } from './GlobalSearchDialog';
 import { SalamandaLogo } from './ui/SalamandaLogo';
 
 const primaryNavigation = [
-  { label: 'Overview', href: '/', icon: LayoutDashboard },
-  { label: 'Asset registry', href: '/assets', icon: Building2 },
-  { label: 'Corporate autopsies', href: '/autopsies', icon: Fingerprint },
-  { label: 'Power players', href: '/players', icon: Users },
-  { label: 'Deal pipeline & allocators', href: '/pipeline', icon: GitBranch },
-  { label: 'Land benchmarks', href: '/land', icon: Globe2 },
-  { label: 'Sovereign & PPP', href: '/infrastructure', icon: Landmark },
+  { label: 'Front Page & Yields', href: '/', icon: LayoutDashboard },
+  { label: 'Kenya Gazette', href: '/gazette', icon: Newspaper },
+  { label: 'Sovereign bonds & IFBs', href: '/bonds', icon: Landmark },
+  { label: 'T-Bill auctions', href: '/tbills', icon: Percent },
+  { label: 'MMF leaderboard', href: '/mmf', icon: TrendingUp },
+  { label: 'NSE dividends', href: '/dividends', icon: CalendarDays },
 ];
 
 const researchNavigation = [
-  { label: 'Kenya Asset Map', href: '/map', icon: MapPin },
-  { label: 'Watchlist', href: '/watchlist', icon: Bookmark },
-  { label: 'Verification library', href: '/sources', icon: ShieldCheck },
+  { label: 'Net-yield comparator', href: '/compare', icon: Scale },
+  { label: 'Bond ladder planner', href: '/ladder', icon: CalendarRange },
+  { label: 'Yield alerts', href: '/alerts', icon: BellRing },
+  { label: 'Sources & freshness', href: '/sources', icon: ShieldCheck },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -119,8 +119,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <span className="workspace-symbol">KE</span>
           <div>
-            <strong>Kenya Intelligence</strong>
-            <span>Active Neon DB · Live</span>
+            <strong>Kenya Fixed Income</strong>
+            <span>CBK · CMA · NSE Yield Terminal</span>
           </div>
           <Settings2 size={14} className="text-muted-foreground ml-auto" />
         </button>
@@ -139,7 +139,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <n.icon size={16} />
                 <span>{n.label}</span>
-                {n.href === '/pipeline' && <span className="nav-count">4</span>}
               </Link>
             );
           })}
@@ -266,9 +265,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <footer className="page-footer">
             <span className="flex items-center gap-1.5">
               <span className="live-dot" />
-              <span>Audited Kenyan public records</span>
+              <span>Source-backed Kenyan yield data · Postgres</span>
             </span>
-            <span>Salamanda Institutional Intelligence Terminal · Kenya</span>
+            <span>Salamanda Capital Markets Terminal · Kenya</span>
             <span className="flex items-center gap-1 font-mono">
               All metrics KES
               <ShieldCheck size={12} className="text-primary inline ml-1" />

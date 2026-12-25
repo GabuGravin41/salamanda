@@ -78,14 +78,14 @@ export function PipelineManager({
           <div className="pipeline-total">
             <div>
               <GitBranch size={20} />
-              <span>TOTAL CAPITAL REQUIRED</span>
-              <strong>{formatKES(totalCapitalRequired)}</strong>
+              <span>VERIFIED CAPITAL REQUIRED</span>
+              <strong>{initialDeals.length ? formatKES(totalCapitalRequired) : 'Not published'}</strong>
             </div>
-            <span>{initialDeals.length} opportunities · Across real economy sectors</span>
+            <span>{initialDeals.length} source-verified investment briefs</span>
           </div>
 
           {/* Stage Filter Buttons */}
-          <div className="flex gap-2">
+          {initialDeals.length > 0 && <div className="flex gap-2">
             {['All opportunities', 'Screening', 'Due diligence', 'Structuring'].map((s) => (
               <button
                 key={s}
@@ -100,10 +100,10 @@ export function PipelineManager({
                 {s}
               </button>
             ))}
-          </div>
+          </div>}
 
           {/* Deal Grid */}
-          <div className="deal-grid">
+          {filteredDeals.length > 0 ? <div className="deal-grid">
             {filteredDeals.map((d, i) => (
               <article key={d.id} className="research-card deal-card flex flex-col justify-between">
                 <div>
@@ -152,22 +152,26 @@ export function PipelineManager({
                 </button>
               </article>
             ))}
-          </div>
+          </div> : (
+            <div className="empty-state bg-card border border-border rounded-md">
+              <h3>No investment briefs are currently published</h3>
+              <p>Unsupported capital requirements, valuations, and theses have been withheld pending source-level verification.</p>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Allocator Total Banner */}
-          <div className="pipeline-total">
-            <div>
-              <Landmark size={20} />
-              <span>CUMULATIVE ALLOCATOR BALANCE SHEET</span>
-              <strong>{formatKES(totalAum)}</strong>
+          {initialAllocators.length > 0 ? <>
+            <div className="pipeline-total">
+              <div>
+                <Landmark size={20} />
+                <span>VERIFIED ALLOCATOR BALANCE SHEET</span>
+                <strong>{formatKES(totalAum)}</strong>
+              </div>
+              <span>{initialAllocators.length} source-verified allocator profiles</span>
             </div>
-            <span>{initialAllocators.length} Institutional Funds tracked</span>
-          </div>
 
-          {/* Allocator Grid */}
-          <div className="allocator-grid">
+            <div className="allocator-grid">
             {initialAllocators.map((a) => (
               <article key={a.id} className="research-card flex flex-col justify-between">
                 <div>
@@ -213,7 +217,13 @@ export function PipelineManager({
                 </button>
               </article>
             ))}
-          </div>
+            </div>
+          </> : (
+            <div className="empty-state bg-card border border-border rounded-md">
+              <h3>No allocator profiles are currently published</h3>
+              <p>AUM, mandates, decision-makers, and ticket sizes must be verified from source documents before display.</p>
+            </div>
+          )}
         </div>
       )}
 

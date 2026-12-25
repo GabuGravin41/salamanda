@@ -22,58 +22,8 @@ export default async function LandPage() {
         </div>
       </div>
 
-      <div className="metrics-grid">
-        <div className="metric">
-          <div className="metric-label">
-            <span>Upper Hill Prime Soil</span>
-          </div>
-          <div className="metric-value">
-            KES 485<span>M</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change">Per Acre</span>
-            <p>Stabilized post-2018 correction</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Westlands Commercial</span>
-          </div>
-          <div className="metric-value">
-            KES 420<span>M</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change">Per Acre</span>
-            <p>High-density commercial</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Athi River Logistics</span>
-          </div>
-          <div className="metric-value">
-            KES 38<span>M</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change positive">SGR Corridor</span>
-            <p>Industrial & freight node</p>
-          </div>
-        </div>
-
-        <div className="metric">
-          <div className="metric-label">
-            <span>Naivasha SEZ Land</span>
-          </div>
-          <div className="metric-value">
-            KES 18<span>M</span>
-          </div>
-          <div className="metric-bottom">
-            <span className="metric-change positive">Geothermal SEZ</span>
-            <p>Green industrial tariff zone</p>
-          </div>
-        </div>
+      <div className="detail-notice border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+        Legacy land benchmarks are withheld until the original index, date, geography, and transaction-versus-asking-price basis are verified.
       </div>
 
       <AssetRegistryTable initialAssets={landAssets} defaultTab="Land benchmarks" />

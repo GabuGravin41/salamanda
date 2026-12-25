@@ -1,0 +1,17 @@
+# Salamanda — Free Kenya Real-Economy, Yields & Gazette Dispatch
+
+> Kenya's free, source-cited public intelligence newspaper covering CBK Treasury Bills, Infrastructure Bonds (IFBs), CMA Money Market Funds, NSE dividends, corporate failure autopsies, and Kenya Gazette notices (bank auctions, winding-up petitions, receiverships, estates, and charge discharges).
+
+## Sections
+- Front Page & Yields (`/`)
+- Kenya Gazette Dispatch (`/gazette`) — Merged from Gazette Radar
+- Sovereign Bonds & IFBs (`/bonds`)
+- T-Bill Auctions (`/tbills`)
+- MMF Leaderboard (`/mmf`)
+- NSE Dividends (`/dividends`)
+- Corporate Autopsies (`/autopsies`) & Real-Economy Assets (`/assets`)
+- Primary Sources & Freshness (`/sources`)
+
+## Sister Platforms (Nairobi, Kenya)
+- proQ Kenya (Public Procurement Intelligence): https://www.proq.co.ke
+- Mizani (Kenyan Avocado & Horticulture Export Verification): https://www.mizani.ke
