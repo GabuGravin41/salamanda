@@ -97,7 +97,7 @@ export function NetYieldComparator({
                 Allocation & Scenario Inputs
               </h2>
               <p className="text-xs text-muted-foreground">
-                Pre-filled with latest ingested Postgres benchmarks where available; adjust any rate to model a quote.
+                Pre-filled with latest official CBK and CMA benchmarks where available; adjust any rate to model a quote.
               </p>
             </div>
           </div>
@@ -245,7 +245,7 @@ export function NetYieldComparator({
                       <span className="font-semibold text-foreground">{row.label}</span>
                     </div>
                     <span className="text-[10px] font-mono text-muted-foreground">
-                      {row.sourceBacked ? 'Live Postgres benchmark' : 'User-editable scenario'}
+                      {row.sourceBacked ? 'Official benchmark' : 'User-editable scenario'}
                     </span>
                   </td>
                   <td className="px-4 py-3 font-mono">{row.gross.toFixed(2)}%</td>

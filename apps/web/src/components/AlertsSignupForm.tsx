@@ -56,7 +56,7 @@ export function AlertsSignupForm() {
             Subscribe to Verified Yield &amp; Auction Digests
           </h2>
           <p className="text-xs text-muted-foreground">
-            Zero spam. Receive source-linked Kenyan fixed-income updates straight from our Postgres pipeline.
+            Zero spam. Receive source-linked Kenyan fixed-income and Gazette updates as new official rates publish.
           </p>
         </div>
       </div>
