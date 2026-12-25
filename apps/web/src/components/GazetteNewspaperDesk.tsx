@@ -12,13 +12,22 @@ import {
   X,
 } from 'lucide-react';
 import {
+  GAZETTE_CURATED_UPDATED_AT,
   GAZETTE_CURRENT_ISSUE,
   filterGazetteNotices,
   formatGazetteKES,
-  gazetteNotices,
+  gazetteNotices as defaultCuratedNotices,
   type GazetteNotice,
   type NoticeType,
 } from '../lib/gazette/notices';
+import { formatShortDate } from '../lib/formatters';
+
+interface GazetteNewspaperDeskProps {
+  initialNotices?: GazetteNotice[];
+  source?: 'live' | 'curated';
+  lastUpdated?: string;
+  issue?: string;
+}
 
 const NOTICE_TYPES: Array<'All' | NoticeType> = [
   'All',
@@ -27,6 +36,7 @@ const NOTICE_TYPES: Array<'All' | NoticeType> = [
   'Receivership',
   'Estate',
   'Charge Discharge',
+  'Appointment',
 ];
 
 const SAVED_KEY = 'salamanda-gazette-saved-v1';
@@ -43,10 +53,18 @@ function typeTone(type: NoticeType): string {
       return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:border-slate-700';
     case 'Charge Discharge':
       return 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60';
+    case 'Appointment':
+      return 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/60';
   }
 }
 
-export function GazetteNewspaperDesk() {
+export function GazetteNewspaperDesk({
+  initialNotices = defaultCuratedNotices,
+  source = 'curated',
+  lastUpdated = GAZETTE_CURATED_UPDATED_AT,
+  issue = GAZETTE_CURRENT_ISSUE,
+}: GazetteNewspaperDeskProps) {
+  const notices = initialNotices.length > 0 ? initialNotices : defaultCuratedNotices;
   const [query, setQuery] = useState('');
   const [activeType, setActiveType] = useState<'All' | NoticeType>('All');
   const [county, setCounty] = useState('All counties');
@@ -66,6 +84,18 @@ export function GazetteNewspaperDesk() {
     }
   }, []);
 
+  // Close Notice Reader modal on Escape key
+  useEffect(() => {
+    if (!selected) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelected(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selected]);
+
   const toggleSave = (id: string) => {
     setSavedIds((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
@@ -79,24 +109,32 @@ export function GazetteNewspaperDesk() {
   };
 
   const counties = useMemo(() => {
-    const uniq = Array.from(new Set(gazetteNotices.map((n) => n.county))).sort();
+    const uniq = Array.from(new Set(notices.map((n) => n.county))).sort();
     return ['All counties', ...uniq];
-  }, []);
+  }, [notices]);
+
+  const availableCategories = useMemo(() => {
+    const present = new Set(notices.map((n) => n.type));
+    return NOTICE_TYPES.filter((t) => t === 'All' || present.has(t));
+  }, [notices]);
 
   const filtered = useMemo(
-    () => filterGazetteNotices(gazetteNotices, query, activeType, county, onlySaved, savedIds),
-    [query, activeType, county, onlySaved, savedIds]
+    () => filterGazetteNotices(notices, query, activeType, county, onlySaved, savedIds),
+    [notices, query, activeType, county, onlySaved, savedIds]
+  );
+
+  const auctionNotices = useMemo(
+    () => notices.filter((n) => n.type === 'Auction' && typeof n.reservePrice === 'number'),
+    [notices]
   );
 
   const totalAuctionValue = useMemo(
-    () =>
-      gazetteNotices
-        .filter((n) => n.type === 'Auction' && typeof n.reservePrice === 'number')
-        .reduce((sum, n) => sum + (n.reservePrice ?? 0), 0),
-    []
+    () => auctionNotices.reduce((sum, n) => sum + (n.reservePrice ?? 0), 0),
+    [auctionNotices]
   );
 
-  const leadNotices = useMemo(() => gazetteNotices.slice(0, 3), []);
+  const leadNotices = useMemo(() => notices.slice(0, 3), [notices]);
+  const formattedUpdated = formatShortDate(lastUpdated);
 
   return (
     <div className="space-y-8">
@@ -107,7 +145,23 @@ export function GazetteNewspaperDesk() {
             <Newspaper size={13} className="text-primary" />
             Salamanda Gazette Desk · Free Public Edition
           </span>
-          <span>{GAZETTE_CURRENT_ISSUE} · Republic of Kenya</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[10px] font-semibold tracking-wider ${
+                source === 'live'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  source === 'live' ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-amber-600 dark:bg-amber-400'
+                }`}
+              />
+              {source === 'live' ? `Live Feed · ${formattedUpdated}` : `Curated Edition · ${formattedUpdated}`}
+            </span>
+            <span>{issue} · Republic of Kenya</span>
+          </div>
         </div>
 
         <div className="mt-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -123,7 +177,7 @@ export function GazetteNewspaperDesk() {
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <a
-              href="https://kenyalaw.org/kenya_gazette/"
+              href="https://new.kenyalaw.org/gazettes/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
@@ -141,19 +195,29 @@ export function GazetteNewspaperDesk() {
         </div>
       </header>
 
-      {/* Transparent Sample Notice Disclosure */}
+      {/* Transparent Freshness & Source Disclosure */}
       <div className="rounded border border-border bg-muted/60 px-4 py-2.5 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
         <span>
-          <strong className="text-foreground">Editorial Note:</strong> Notices below are a curated
-          illustrative edition ({GAZETTE_CURRENT_ISSUE}) demonstrating Salamanda&apos;s structured
-          Gazette index. Always verify legal dates against the official Government Printer issue on{' '}
+          {source === 'live' ? (
+            <>
+              <strong className="text-foreground">Live Weekly Ingestion:</strong> Indexed
+              automatically from official Kenya Gazette PDFs (last synced {formattedUpdated}, PII
+              scrubbed). Always verify legal dates against the Government Printer issue on{' '}
+            </>
+          ) : (
+            <>
+              <strong className="text-foreground">Curated Reference Edition:</strong> Displaying
+              curated edition ({issue}) while awaiting the next weekly Kenya Gazette PDF sync.
+              Always verify legal dates against the official Government Printer issue on{' '}
+            </>
+          )}
           <a
-            href="https://kenyalaw.org/kenya_gazette/"
+            href="https://new.kenyalaw.org/gazettes/"
             target="_blank"
             rel="noopener noreferrer"
             className="underline text-foreground"
           >
-            kenyalaw.org
+            new.kenyalaw.org
           </a>
           .
         </span>
@@ -166,19 +230,21 @@ export function GazetteNewspaperDesk() {
             Edition Notices
           </div>
           <div className="mt-1 font-serif text-2xl font-semibold text-foreground tabular-nums">
-            {gazetteNotices.length}
+            {notices.length}
           </div>
-          <div className="text-[11px] text-muted-foreground mt-0.5">5 statutory categories</div>
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            {Math.max(availableCategories.length - 1, 1)} statutory categories
+          </div>
         </div>
         <div className="p-4">
           <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
             Auction Reserve Pool
           </div>
           <div className="mt-1 font-serif text-2xl font-semibold text-foreground tabular-nums">
-            {formatGazetteKES(totalAuctionValue)}
+            {totalAuctionValue > 0 ? formatGazetteKES(totalAuctionValue) : '—'}
           </div>
           <div className="text-[11px] text-muted-foreground mt-0.5">
-            Across 10 advertised parcels
+            Across {auctionNotices.length} advertised parcels
           </div>
         </div>
         <div className="p-4">
@@ -186,7 +252,7 @@ export function GazetteNewspaperDesk() {
             Insolvency &amp; Receivership
           </div>
           <div className="mt-1 font-serif text-2xl font-semibold text-foreground tabular-nums">
-            {gazetteNotices.filter((n) => n.type === 'Winding-Up' || n.type === 'Receivership').length}
+            {notices.filter((n) => n.type === 'Winding-Up' || n.type === 'Receivership').length}
           </div>
           <div className="text-[11px] text-muted-foreground mt-0.5">
             Active corporate distress filings
@@ -233,16 +299,23 @@ export function GazetteNewspaperDesk() {
                 <h3 className="font-serif text-lg font-semibold text-foreground leading-snug">
                   {item.debtor}
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Creditor: <strong className="text-foreground font-medium">{item.creditor}</strong>
-                  {item.lr ? ` · ${item.lr} (${item.acreage})` : ''}
+                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  {item.summary ? (
+                    item.summary
+                  ) : (
+                    <>
+                      Creditor:{' '}
+                      <strong className="text-foreground font-medium">{item.creditor}</strong>
+                      {item.lr ? ` · ${item.lr} (${item.acreage})` : ''}
+                    </>
+                  )}
                 </p>
               </div>
               <div className="pt-3 border-t border-border flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
                   <MapPin size={12} /> {item.county}
                 </span>
-                <span className="font-mono font-semibold text-foreground">
+                <span className="font-mono font-semibold text-foreground tabular-nums">
                   {item.reservePrice ? formatGazetteKES(item.reservePrice) : item.eventDate}
                 </span>
               </div>
@@ -255,7 +328,7 @@ export function GazetteNewspaperDesk() {
       <section className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-border pb-4">
           <div className="flex flex-wrap items-center gap-1.5">
-            {NOTICE_TYPES.map((t) => (
+            {availableCategories.map((t) => (
               <button
                 key={t}
                 type="button"
@@ -289,6 +362,7 @@ export function GazetteNewspaperDesk() {
             <select
               value={county}
               onChange={(e) => setCounty(e.target.value)}
+              aria-label="Filter by county"
               className="h-8 rounded border border-border bg-card px-2.5 text-xs text-foreground focus:outline-none"
             >
               {counties.map((c) => (
@@ -382,7 +456,7 @@ export function GazetteNewspaperDesk() {
                             </div>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono whitespace-nowrap tabular-nums">
                           <div className="font-semibold text-foreground">
                             {n.reservePrice ? formatGazetteKES(n.reservePrice) : '—'}
                           </div>
@@ -469,6 +543,9 @@ export function GazetteNewspaperDesk() {
           onClick={() => setSelected(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notice-reader-title"
             className="bg-card border border-border rounded-md max-w-lg w-full p-6 space-y-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -486,18 +563,28 @@ export function GazetteNewspaperDesk() {
                     {selected.gazetteNo} · {selected.issue}
                   </span>
                 </div>
-                <h3 className="font-serif text-xl font-semibold text-foreground mt-2">
+                <h3
+                  id="notice-reader-title"
+                  className="font-serif text-xl font-semibold text-foreground mt-2"
+                >
                   {selected.debtor}
                 </h3>
               </div>
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setSelected(null)}
                 className="p-1 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
+
+            {selected.summary && (
+              <p className="text-xs text-muted-foreground leading-relaxed bg-muted/40 border border-border rounded p-3">
+                {selected.summary}
+              </p>
+            )}
 
             <dl className="grid grid-cols-2 gap-3 text-xs">
               <div>
@@ -523,7 +610,7 @@ export function GazetteNewspaperDesk() {
                   <dt className="text-muted-foreground font-mono uppercase text-[10px]">
                     Reserve Price
                   </dt>
-                  <dd className="font-mono font-semibold text-foreground mt-0.5">
+                  <dd className="font-mono font-semibold text-foreground mt-0.5 tabular-nums">
                     {formatGazetteKES(selected.reservePrice)}
                   </dd>
                 </div>
@@ -573,7 +660,7 @@ export function GazetteNewspaperDesk() {
                 {savedIds.includes(selected.id) ? 'Saved to Clippings' : 'Save Clipping'}
               </button>
               <a
-                href="https://kenyalaw.org/kenya_gazette/"
+                href={selected.sourceUrl || 'https://new.kenyalaw.org/gazettes/'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90"

@@ -282,10 +282,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Institutional Modals (Notifications, Preferences, Help) */}
       {modalType && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           onClick={() => setModalType(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
             className="glass-panel bg-card text-card-foreground border border-border rounded-lg shadow-xl w-full max-w-md p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
@@ -301,6 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </h3>
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setModalType(null)}
                 className="p-1 rounded text-muted-foreground hover:text-foreground"
               >

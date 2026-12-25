@@ -12,6 +12,7 @@ from datetime import datetime, timezone, timedelta
 from bs4 import BeautifulSoup
 from db_utils import (
     DEFAULT_HEADERS,
+    fetch_with_retry,
     get_connection,
     calculate_net_yield,
     log_ingestion_run,
@@ -34,8 +35,7 @@ def calculate_cum_dividend_date(book_closure_date: datetime) -> datetime:
 def run():
     conn = get_connection()
     try:
-        resp = requests.get(NSE_ACTIONS_URL, headers=DEFAULT_HEADERS, timeout=25)
-        resp.raise_for_status()
+        resp = fetch_with_retry(NSE_ACTIONS_URL, headers=DEFAULT_HEADERS, timeout=25)
         soup = BeautifulSoup(resp.text, "html.parser")
 
         # Look for any non-cookie table containing book closure / dividend columns

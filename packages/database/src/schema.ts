@@ -1,4 +1,4 @@
-import { pgTable, varchar, text, bigint, integer, timestamp, jsonb, numeric, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, varchar, text, bigint, integer, timestamp, jsonb, numeric, boolean, uniqueIndex } from 'drizzle-orm/pg-core';
 
 // ─── LEGACY ASSET & CORRIDOR REGISTRY ─────────────────────────────────────────
 
@@ -198,3 +198,28 @@ export const alertSubscriptions = pgTable('alert_subscriptions', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+// ─── KENYA GAZETTE COMMERCIAL NOTICES ─────────────────────────────────────────
+
+export const gazetteNotices = pgTable(
+  'gazette_notices',
+  {
+    id: varchar('id', { length: 64 }).primaryKey(),
+    noticeNumber: varchar('notice_number', { length: 64 }).notNull(),
+    issueRef: varchar('issue_ref', { length: 128 }).notNull(),
+    category: varchar('category', { length: 48 }).notNull(), // 'Auction' | 'Winding-Up' | 'Receivership' | 'Charge Discharge' | 'Estate' | 'Appointment'
+    county: varchar('county', { length: 64 }).default('Kenya').notNull(),
+    title: varchar('title', { length: 255 }).notNull(),
+    summary: text('summary').notNull(),
+    amountKes: bigint('amount_kes', { mode: 'number' }),
+    sourceUrl: text('source_url').notNull(),
+    publishedAt: timestamp('published_at', { withTimezone: true }).notNull(),
+    scrapedAt: timestamp('scraped_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({
+    noticeIssueUnique: uniqueIndex('gazette_notices_number_issue_uidx').on(
+      table.noticeNumber,
+      table.issueRef
+    ),
+  })
+);

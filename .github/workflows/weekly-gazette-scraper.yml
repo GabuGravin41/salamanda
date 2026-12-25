@@ -1,0 +1,51 @@
+name: Weekly Kenya Gazette PDF Scraper
+
+on:
+  schedule:
+    # Friday 19:00 EAT (16:00 UTC) — after weekly Government Printer Kenya Gazette release
+    - cron: '0 16 * * 5'
+    # Saturday 09:00 EAT (06:00 UTC) — automated retry for late Friday uploads
+    - cron: '0 6 * * 6'
+  workflow_dispatch:
+
+jobs:
+  scrape-kenya-gazette:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: |
+          pip install requests psycopg2-binary beautifulsoup4 pypdf
+
+      - name: Ingest Latest Kenya Gazette Commercial Notices
+        id: gazette_scraper
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          python scripts/scrapers/kenya_gazette_scraper.py
+
+      - name: Weekly Gazette Pipeline Summary
+        if: always()
+        env:
+          OUTCOME_GAZETTE: ${{ steps.gazette_scraper.outcome }}
+        run: |
+          {
+            echo "## Weekly Kenya Gazette Scraper Summary"
+            echo ""
+            echo "| Pipeline | Outcome |"
+            echo "| :--- | :--- |"
+            echo "| Kenya Gazette PDF Ingestion | \`${OUTCOME_GAZETTE}\` |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          if [ "$OUTCOME_GAZETTE" != "success" ]; then
+            echo "Kenya Gazette scraper did not complete cleanly." >&2
+            exit 1
+          fi

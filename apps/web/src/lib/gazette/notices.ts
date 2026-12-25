@@ -3,7 +3,8 @@ export type NoticeType =
   | 'Winding-Up'
   | 'Receivership'
   | 'Estate'
-  | 'Charge Discharge';
+  | 'Charge Discharge'
+  | 'Appointment';
 
 export interface GazetteNotice {
   id: string;
@@ -12,6 +13,8 @@ export interface GazetteNotice {
   type: NoticeType;
   debtor: string;
   creditor: string;
+  summary?: string;
+  sourceUrl?: string;
   auctioneer?: string;
   lawFirm?: string;
   court?: string;
@@ -25,6 +28,29 @@ export interface GazetteNotice {
 }
 
 export const GAZETTE_CURRENT_ISSUE = 'Vol. CXXVIII — No. 212';
+export const GAZETTE_CURATED_UPDATED_AT = '2026-10-21T16:00:00.000Z';
+
+const VALID_NOTICE_TYPES = new Set<NoticeType>([
+  'Auction',
+  'Winding-Up',
+  'Receivership',
+  'Estate',
+  'Charge Discharge',
+  'Appointment',
+]);
+
+export function normalizeNoticeType(category: string): NoticeType {
+  if (VALID_NOTICE_TYPES.has(category as NoticeType)) {
+    return category as NoticeType;
+  }
+  const lower = category.toLowerCase();
+  if (lower.includes('auction')) return 'Auction';
+  if (lower.includes('winding') || lower.includes('insolv')) return 'Winding-Up';
+  if (lower.includes('receiv') || lower.includes('admin')) return 'Receivership';
+  if (lower.includes('charge') || lower.includes('discharge')) return 'Charge Discharge';
+  if (lower.includes('estate') || lower.includes('succession') || lower.includes('probate')) return 'Estate';
+  return 'Appointment';
+}
 
 /**
  * Sample Kenya Gazette edition ported from Gazette Radar into Salamanda.
@@ -83,7 +109,7 @@ export function filterGazetteNotices(
       (type === 'All' || n.type === type) &&
       (county === 'All counties' || n.county === county) &&
       (!onlySaved || savedIds.includes(n.id)) &&
-      [n.debtor, n.creditor, n.lr, n.county, n.auctioneer, n.lawFirm, n.court, n.gazetteNo]
+      [n.debtor, n.creditor, n.lr, n.county, n.auctioneer, n.lawFirm, n.court, n.gazetteNo, n.summary]
         .join(' ')
         .toLowerCase()
         .includes(search)

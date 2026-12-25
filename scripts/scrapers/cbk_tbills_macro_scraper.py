@@ -12,6 +12,7 @@ from datetime import datetime, timezone, timedelta
 from bs4 import BeautifulSoup
 from db_utils import (
     DEFAULT_HEADERS,
+    fetch_with_retry,
     get_connection,
     calculate_net_yield,
     log_ingestion_run,
@@ -42,8 +43,7 @@ def parse_cbk_date(text: str) -> datetime | None:
 
 
 def scrape_cbk_home_macro() -> dict:
-    resp = requests.get(CBK_HOME_URL, headers=DEFAULT_HEADERS, timeout=25)
-    resp.raise_for_status()
+    resp = fetch_with_retry(CBK_HOME_URL, headers=DEFAULT_HEADERS, timeout=25)
     soup = BeautifulSoup(resp.text, "html.parser")
 
     macro = {
@@ -90,8 +90,7 @@ def scrape_cbk_home_macro() -> dict:
 
 
 def scrape_cbk_tbills(macro: dict) -> list[dict]:
-    resp = requests.get(CBK_TBILLS_URL, headers=DEFAULT_HEADERS, timeout=30)
-    resp.raise_for_status()
+    resp = fetch_with_retry(CBK_TBILLS_URL, headers=DEFAULT_HEADERS, timeout=30)
     soup = BeautifulSoup(resp.text, "html.parser")
 
     records = []

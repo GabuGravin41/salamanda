@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from db_utils import (
     DEFAULT_HEADERS,
+    fetch_with_retry,
     get_connection,
     calculate_net_yield,
     slugify,
@@ -32,8 +33,7 @@ def parse_float(text: str) -> float | None:
 
 
 def scrape_mmf_rates() -> list[dict]:
-    resp = requests.get(MMF_SOURCE_URL, headers=DEFAULT_HEADERS, timeout=25)
-    resp.raise_for_status()
+    resp = fetch_with_retry(MMF_SOURCE_URL, headers=DEFAULT_HEADERS, timeout=25)
     soup = BeautifulSoup(resp.text, "html.parser")
 
     tables = soup.find_all("table")

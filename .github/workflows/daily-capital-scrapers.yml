@@ -25,25 +25,57 @@ jobs:
           pip install requests psycopg2-binary beautifulsoup4
 
       - name: Ingest CBK Macro Benchmarks & T-Bills
+        id: cbk_macro
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           python scripts/scrapers/cbk_tbills_macro_scraper.py
 
       - name: Ingest Active CBK Sovereign Bonds & IFBs
+        id: cbk_bonds
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           python scripts/scrapers/cbk_bonds_scraper.py
 
       - name: Ingest Daily Kenyan MMF Rates
+        id: mmf_rates
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           python scripts/scrapers/mmf_scraper.py
 
       - name: Check NSE Corporate Actions
+        id: nse_dividends
+        continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           python scripts/scrapers/nse_dividends_scraper.py
+
+      - name: Scraper Pipeline Summary
+        if: always()
+        env:
+          OUTCOME_MACRO: ${{ steps.cbk_macro.outcome }}
+          OUTCOME_BONDS: ${{ steps.cbk_bonds.outcome }}
+          OUTCOME_MMF: ${{ steps.mmf_rates.outcome }}
+          OUTCOME_NSE: ${{ steps.nse_dividends.outcome }}
+        run: |
+          {
+            echo "## Daily Capital Markets Scraper Summary"
+            echo ""
+            echo "| Pipeline | Outcome |"
+            echo "| :--- | :--- |"
+            echo "| CBK Macro & T-Bills | \`${OUTCOME_MACRO}\` |"
+            echo "| CBK Sovereign Bonds & IFBs | \`${OUTCOME_BONDS}\` |"
+            echo "| Kenyan MMF Rates | \`${OUTCOME_MMF}\` |"
+            echo "| NSE Corporate Actions | \`${OUTCOME_NSE}\` |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          if [ "$OUTCOME_MACRO" != "success" ] && [ "$OUTCOME_BONDS" != "success" ] && [ "$OUTCOME_MMF" != "success" ] && [ "$OUTCOME_NSE" != "success" ]; then
+            echo "All capital markets scrapers failed." >&2
+            exit 1
+          fi

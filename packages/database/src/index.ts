@@ -132,6 +132,20 @@ export interface IngestionRunDTO {
   ranAt: string;
 }
 
+export interface GazetteNoticeDTO {
+  id: string;
+  noticeNumber: string;
+  issueRef: string;
+  category: string;
+  county: string;
+  title: string;
+  summary: string;
+  amountKes: number | null;
+  sourceUrl: string;
+  publishedAt: string;
+  scrapedAt: string;
+}
+
 function toNum(value: string | number | null | undefined): number | null {
   if (value === null || value === undefined) return null;
   const parsed = Number(value);
@@ -341,6 +355,30 @@ export async function getRecentIngestionRuns(limit = 20): Promise<IngestionRunDT
     sourceUrl: row.sourceUrl ?? null,
     notes: row.notes ?? null,
     ranAt: row.ranAt.toISOString(),
+  }));
+}
+
+export async function getLatestGazetteNotices(limit = 100): Promise<GazetteNoticeDTO[]> {
+  if (!db) return [];
+
+  const rows = await db
+    .select()
+    .from(schema.gazetteNotices)
+    .orderBy(desc(schema.gazetteNotices.publishedAt), desc(schema.gazetteNotices.scrapedAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    id: row.id,
+    noticeNumber: row.noticeNumber,
+    issueRef: row.issueRef,
+    category: row.category,
+    county: row.county,
+    title: row.title,
+    summary: row.summary,
+    amountKes: row.amountKes ?? null,
+    sourceUrl: row.sourceUrl,
+    publishedAt: row.publishedAt.toISOString(),
+    scrapedAt: row.scrapedAt.toISOString(),
   }));
 }
 

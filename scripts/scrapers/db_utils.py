@@ -4,13 +4,52 @@ Shared Postgres, Kenyan WHT math, and ingestion-run logging utilities for Salama
 
 import os
 import re
+import time
 import uuid
 import pathlib
 import psycopg2
+import requests
 from datetime import datetime, timezone
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 DEFAULT_HEADERS = {"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}
+RETRYABLE_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+
+
+def fetch_with_retry(
+    url: str,
+    headers: dict | None = None,
+    timeout: int = 25,
+    max_attempts: int = 3,
+    backoff_seconds: float = 1.5,
+) -> requests.Response:
+    """HTTP GET with exponential backoff for transient upstream failures."""
+    req_headers = headers if headers is not None else DEFAULT_HEADERS
+    last_exc: Exception | None = None
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            resp = requests.get(url, headers=req_headers, timeout=timeout)
+            if resp.status_code in RETRYABLE_STATUS_CODES and attempt < max_attempts:
+                wait = backoff_seconds * (2 ** (attempt - 1))
+                print(
+                    f"[retry] {url} returned HTTP {resp.status_code} (attempt {attempt}/{max_attempts}); sleeping {wait:.1f}s"
+                )
+                time.sleep(wait)
+                continue
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt >= max_attempts:
+                break
+            wait = backoff_seconds * (2 ** (attempt - 1))
+            print(
+                f"[retry] {url} failed ({exc}) on attempt {attempt}/{max_attempts}; sleeping {wait:.1f}s"
+            )
+            time.sleep(wait)
+
+    raise RuntimeError(f"Failed to fetch {url} after {max_attempts} attempts: {last_exc}") from last_exc
 
 
 def load_database_url() -> str | None:

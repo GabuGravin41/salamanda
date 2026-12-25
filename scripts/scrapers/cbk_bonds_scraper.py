@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from db_utils import (
     DEFAULT_HEADERS,
+    fetch_with_retry,
     get_connection,
     get_kenyan_bond_wht_percent,
     calculate_tax_equivalent_yield,
@@ -58,8 +59,7 @@ def detect_bond_type(issue_number: str) -> str:
 
 
 def scrape_cbk_bonds() -> list[dict]:
-    resp = requests.get(CBK_BONDS_URL, headers=DEFAULT_HEADERS, timeout=30)
-    resp.raise_for_status()
+    resp = fetch_with_retry(CBK_BONDS_URL, headers=DEFAULT_HEADERS, timeout=30)
     soup = BeautifulSoup(resp.text, "html.parser")
 
     target_table = None

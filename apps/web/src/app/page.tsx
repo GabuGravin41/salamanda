@@ -78,7 +78,7 @@ export default async function HomePage() {
             <span>CBK Policy Rate (CBR)</span>
             <Landmark size={15} className="text-primary" />
           </div>
-          <div className="text-2xl font-mono font-bold text-foreground">
+          <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
             {macro?.cbkCentralBankRate !== null && macro?.cbkCentralBankRate !== undefined
               ? `${macro.cbkCentralBankRate.toFixed(2)}%`
               : 'Not ingested'}
@@ -91,9 +91,9 @@ export default async function HomePage() {
         <div className="bg-card border border-border rounded-lg p-5 space-y-2">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
             <span>Top MMF Effective Yield</span>
-            <TrendingUp size={15} className="text-emerald-500" />
+            <TrendingUp size={15} className="text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="text-2xl font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
             {topMMF ? `${topMMF.effectiveAnnualRate.toFixed(2)}%` : 'Not ingested'}
           </div>
           <p className="text-[10px] text-muted-foreground font-mono">
@@ -106,9 +106,9 @@ export default async function HomePage() {
         <div className="bg-card border border-border rounded-lg p-5 space-y-2">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
             <span>Peak IFB Tax-Equivalent</span>
-            <ShieldCheck size={15} className="text-emerald-500" />
+            <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-2xl font-mono font-bold text-foreground">
+          <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
             {topIFB?.taxEquivalentYield !== null && topIFB?.taxEquivalentYield !== undefined
               ? `${topIFB.taxEquivalentYield.toFixed(2)}%`
               : 'Not ingested'}
@@ -123,7 +123,7 @@ export default async function HomePage() {
             <span>364-Day T-Bill (Gross)</span>
             <Percent size={15} className="text-primary" />
           </div>
-          <div className="text-2xl font-mono font-bold text-foreground">
+          <div className="text-2xl font-mono font-bold text-foreground tabular-nums">
             {tbill364 !== null ? `${tbill364.toFixed(2)}%` : 'Not ingested'}
           </div>
           <p className="text-[10px] text-muted-foreground font-mono">
