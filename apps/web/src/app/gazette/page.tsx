@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { GazetteNewspaperDesk } from '../../components/GazetteNewspaperDesk';
 import { loadGazetteFeed } from '../../lib/gazette/server';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Kenya Gazette Dispatch — Auctions, Winding-Up, Receiverships & Estates | Salamanda',

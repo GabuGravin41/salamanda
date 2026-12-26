@@ -1,7 +1,30 @@
 import type { Metadata } from 'next';
+import { Instrument_Sans, JetBrains_Mono, Newsreader } from 'next/font/google';
 import '../styles/globals.css';
 import { AppShell } from '../components/AppShell';
 import { ThemeProvider } from '../components/ThemeProvider';
+
+const instrumentSans = Instrument_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-instrument-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-newsreader',
+  display: 'swap',
+});
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://salamanda.vercel.app').replace(/\/$/, '');
 
@@ -29,7 +52,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${instrumentSans.variable} ${jetbrainsMono.variable} ${newsreader.variable}`}
+    >
       <body>
         <ThemeProvider>
           <AppShell>{children}</AppShell>

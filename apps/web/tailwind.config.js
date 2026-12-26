@@ -76,9 +76,10 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['DM Sans', 'sans-serif'],
-        heading: ['Manrope', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['var(--font-instrument-sans)', 'Instrument Sans', 'sans-serif'],
+        heading: ['var(--font-instrument-sans)', 'Instrument Sans', 'sans-serif'],
+        serif: ['var(--font-newsreader)', 'Newsreader', 'Georgia', 'serif'],
+        mono: ['var(--font-jetbrains-mono)', 'JetBrains Mono', 'monospace'],
       },
     },
   },

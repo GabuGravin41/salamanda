@@ -1,1 +1,2 @@
-export { default, dynamic } from '../sources/page';
+export const revalidate = 300;
+export { default } from '../sources/page';

@@ -6,7 +6,7 @@ import {
 } from '@salamanda/database';
 import { NetYieldComparator } from '../../components/NetYieldComparator';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function ComparePage() {
   const [bonds, mmfs, tbills] = await Promise.all([

@@ -15,6 +15,14 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+const MAX_BATCH_SIZE = 500;
+
+function timingSafeTokenEquals(provided: string, expected: string): boolean {
+  const providedHash = crypto.createHash('sha256').update(provided).digest();
+  const expectedHash = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(providedHash, expectedHash);
+}
+
 /**
  * Protected ingestion endpoint for verified manual/CSV/script updates.
  * Requires `Authorization: Bearer <ADMIN_INGEST_TOKEN>` matching process.env.ADMIN_INGEST_TOKEN.
@@ -23,14 +31,14 @@ export async function POST(req: NextRequest) {
   const expectedToken = process.env.ADMIN_INGEST_TOKEN;
   if (!expectedToken) {
     return NextResponse.json(
-      { success: false, error: 'ADMIN_INGEST_TOKEN is not configured on the server.' },
+      { success: false, error: 'Ingestion service is not configured.' },
       { status: 503 }
     );
   }
 
   const authHeader = req.headers.get('authorization') || '';
   const providedToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (!providedToken || providedToken !== expectedToken) {
+  if (!providedToken || !timingSafeTokenEquals(providedToken, expectedToken)) {
     return NextResponse.json({ success: false, error: 'Unauthorized.' }, { status: 401 });
   }
 
@@ -53,6 +61,16 @@ export async function POST(req: NextRequest) {
     if (!type || !Array.isArray(records) || records.length === 0) {
       return NextResponse.json(
         { success: false, error: 'Payload requires `type` and a non-empty `records` array.' },
+        { status: 400 }
+      );
+    }
+
+    if (records.length > MAX_BATCH_SIZE) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Batch size exceeds the maximum limit of ${MAX_BATCH_SIZE} records.`,
+        },
         { status: 400 }
       );
     }
@@ -248,10 +266,10 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, type, recordsUpserted: upserted });
-  } catch (error: any) {
+  } catch (error) {
     console.error('API /api/admin/ingest error:', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'Ingestion failed.' },
+      { success: false, error: 'Ingestion failed.' },
       { status: 500 }
     );
   }

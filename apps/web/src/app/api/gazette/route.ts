@@ -1,9 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  GAZETTE_CURATED_UPDATED_AT,
-  GAZETTE_CURRENT_ISSUE,
-  gazetteNotices as curatedNotices,
-} from '../../../lib/gazette/notices';
 import { loadGazetteFeed } from '../../../lib/gazette/server';
 
 export const dynamic = 'force-dynamic';
@@ -25,26 +20,26 @@ export async function GET(req: NextRequest) {
       data = data.filter((n) => n.county.toLowerCase() === countyParam.toLowerCase());
     }
 
-    return NextResponse.json({
-      success: true,
-      source: feed.source,
-      lastUpdated: feed.lastUpdated,
-      issue: feed.issue,
-      count: data.length,
-      data,
-    });
-  } catch (error) {
-    console.error('API /api/gazette error:', error);
     return NextResponse.json(
       {
         success: true,
-        source: 'curated',
-        lastUpdated: GAZETTE_CURATED_UPDATED_AT,
-        issue: GAZETTE_CURRENT_ISSUE,
-        count: curatedNotices.length,
-        data: curatedNotices,
+        source: feed.source,
+        lastUpdated: feed.lastUpdated,
+        issue: feed.issue,
+        count: data.length,
+        data,
       },
-      { status: 200 }
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
+  } catch (error) {
+    console.error('API /api/gazette error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to load Kenya Gazette notices.' },
+      { status: 500 }
     );
   }
 }

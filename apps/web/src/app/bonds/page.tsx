@@ -2,7 +2,7 @@ import React from 'react';
 import { getActiveBonds } from '@salamanda/database';
 import { BondPricingExplorer } from '../../components/BondPricingExplorer';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function BondsPage() {
   const bonds = await getActiveBonds();

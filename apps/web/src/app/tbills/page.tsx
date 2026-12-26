@@ -4,7 +4,7 @@ import { Percent, ExternalLink, AlertCircle } from 'lucide-react';
 import { getLatestTBillAuctions } from '@salamanda/database';
 import { formatKES, formatShortDate } from '../../lib/formatters';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function TBillsPage() {
   const auctions = await getLatestTBillAuctions(24);

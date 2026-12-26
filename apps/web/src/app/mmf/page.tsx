@@ -2,7 +2,7 @@ import React from 'react';
 import { getLatestMMFRates } from '@salamanda/database';
 import { MMFLeaderboard } from '../../components/MMFLeaderboard';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function MMFPage() {
   const rates = await getLatestMMFRates();
