@@ -240,39 +240,37 @@ export async function getLatestMMFRates(): Promise<MMFRateDTO[]> {
   if (!db) return [];
 
   const rows = await db
-    .select()
+    .selectDistinctOn([schema.mmfRates.fundSlug])
     .from(schema.mmfRates)
-    .orderBy(desc(schema.mmfRates.rateDate), desc(schema.mmfRates.effectiveAnnualRate))
-    .limit(200);
+    .orderBy(
+      asc(schema.mmfRates.fundSlug),
+      desc(schema.mmfRates.rateDate),
+      desc(schema.mmfRates.effectiveAnnualRate)
+    );
 
-  // Deduplicate by fundSlug, keeping only the most recent rateDate per fund
-  const latestByFund = new Map<string, MMFRateDTO>();
-  for (const row of rows) {
-    if (latestByFund.has(row.fundSlug)) continue;
-    const ear = Number(row.effectiveAnnualRate);
-    const wht = Number(row.withholdingTaxPercent);
-    latestByFund.set(row.fundSlug, {
-      id: row.id,
-      fundSlug: row.fundSlug,
-      fundName: row.fundName,
-      managerName: row.managerName,
-      dailyRate: Number(row.dailyRate),
-      effectiveAnnualRate: ear,
-      withholdingTaxPercent: wht,
-      netEffectiveRate: toNum(row.netEffectiveRate) ?? calculateNetYield(ear, wht),
-      minInvestmentKES: row.minInvestmentKES ?? null,
-      managementFeePercent: toNum(row.managementFeePercent),
-      assetUnderManagementKES: row.assetUnderManagementKES ?? null,
-      currency: row.currency,
-      rateDate: row.rateDate.toISOString(),
-      sourceTitle: row.sourceTitle ?? null,
-      sourceUrl: row.sourceUrl ?? null,
-    });
-  }
-
-  return Array.from(latestByFund.values()).sort(
-    (a, b) => b.effectiveAnnualRate - a.effectiveAnnualRate
-  );
+  return rows
+    .map((row) => {
+      const ear = Number(row.effectiveAnnualRate);
+      const wht = Number(row.withholdingTaxPercent);
+      return {
+        id: row.id,
+        fundSlug: row.fundSlug,
+        fundName: row.fundName,
+        managerName: row.managerName,
+        dailyRate: Number(row.dailyRate),
+        effectiveAnnualRate: ear,
+        withholdingTaxPercent: wht,
+        netEffectiveRate: toNum(row.netEffectiveRate) ?? calculateNetYield(ear, wht),
+        minInvestmentKES: row.minInvestmentKES ?? null,
+        managementFeePercent: toNum(row.managementFeePercent),
+        assetUnderManagementKES: row.assetUnderManagementKES ?? null,
+        currency: row.currency,
+        rateDate: row.rateDate.toISOString(),
+        sourceTitle: row.sourceTitle ?? null,
+        sourceUrl: row.sourceUrl ?? null,
+      };
+    })
+    .sort((a, b) => b.effectiveAnnualRate - a.effectiveAnnualRate);
 }
 
 export async function getUpcomingDividends(includePastDays = 30): Promise<CorporateActionDTO[]> {

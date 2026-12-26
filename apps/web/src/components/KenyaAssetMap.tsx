@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Asset } from '@salamanda/shared-types';
 import { formatSectorLabel } from '../lib/formatters';
+import { escapeHtml } from '../lib/escape-html';
 import {
   MapPin,
   ArrowUpRight,
@@ -33,6 +34,14 @@ export function KenyaAssetMap({
 
   useEffect(() => {
     setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      mapInstanceRef.current?.remove();
+      mapInstanceRef.current = null;
+      markersGroupRef.current = null;
+    };
   }, []);
 
   // Only plot coordinates that carry an explicit source reference.
@@ -98,6 +107,7 @@ export function KenyaAssetMap({
 
         mappedAssets.forEach((asset) => {
           const color = '#245649';
+          const safeTitle = escapeHtml(asset.name);
 
           // Crisp SVG Pin marker
           const customIcon = L.divIcon({
@@ -112,7 +122,7 @@ export function KenyaAssetMap({
                 box-shadow: 0 1px 4px rgba(0,0,0,0.3);
                 cursor: pointer;
                 transition: transform 0.15s ease;
-              " title="${asset.name}"></div>
+              " title="${safeTitle}"></div>
             `,
             iconSize: [compact ? 12 : 16, compact ? 12 : 16],
             iconAnchor: [compact ? 6 : 8, compact ? 6 : 8],
@@ -130,7 +140,7 @@ export function KenyaAssetMap({
     });
 
     return () => {
-      // Don't destroy immediately on re-render to prevent flicker
+      isMounted = false;
     };
   }, [isClient, mappedAssets, compact]);
 

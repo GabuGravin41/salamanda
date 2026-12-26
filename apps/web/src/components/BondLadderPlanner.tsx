@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { BondDTO } from '@salamanda/database';
 import { formatExactKES } from '../lib/formatters';
+import { escapeHtml } from '../lib/escape-html';
 
 interface BondLadderPlannerProps {
   bonds: BondDTO[];
@@ -142,11 +143,11 @@ export function BondLadderPlanner({ bonds }: BondLadderPlannerProps) {
     const rowsHtml = ladderStats.months
       .map(
         (m) => `<tr>
-          <td><strong>${m.monthLabel}</strong></td>
-          <td>${m.payers.length ? m.payers.join(', ') : '—'}</td>
-          <td>${formatExactKES(m.grossKES)}</td>
-          <td>${formatExactKES(m.whtKES)}</td>
-          <td><strong>${formatExactKES(m.netKES)}</strong></td>
+          <td><strong>${escapeHtml(m.monthLabel)}</strong></td>
+          <td>${m.payers.length ? escapeHtml(m.payers.join(', ')) : '—'}</td>
+          <td>${escapeHtml(formatExactKES(m.grossKES))}</td>
+          <td>${escapeHtml(formatExactKES(m.whtKES))}</td>
+          <td><strong>${escapeHtml(formatExactKES(m.netKES))}</strong></td>
         </tr>`
       )
       .join('');
@@ -169,10 +170,10 @@ export function BondLadderPlanner({ bonds }: BondLadderPlannerProps) {
   <div class="eyebrow">Salamanda Capital Markets · Kenyan Bond Ladder Schedule</div>
   <h1>12-Month Net Coupon Cashflow Plan</h1>
   <div class="summary">
-    <div class="card"><span>Total Principal</span><strong>${formatExactKES(ladderStats.totalPrincipal)}</strong></div>
-    <div class="card"><span>Net Annual Income</span><strong>${formatExactKES(ladderStats.totalNetAnnual)}</strong></div>
-    <div class="card"><span>Avg Monthly Net</span><strong>${formatExactKES(ladderStats.avgMonthlyNet)}</strong></div>
-    <div class="card"><span>Months Covered</span><strong>${ladderStats.monthsCovered} / 12</strong></div>
+    <div class="card"><span>Total Principal</span><strong>${escapeHtml(formatExactKES(ladderStats.totalPrincipal))}</strong></div>
+    <div class="card"><span>Net Annual Income</span><strong>${escapeHtml(formatExactKES(ladderStats.totalNetAnnual))}</strong></div>
+    <div class="card"><span>Avg Monthly Net</span><strong>${escapeHtml(formatExactKES(ladderStats.avgMonthlyNet))}</strong></div>
+    <div class="card"><span>Months Covered</span><strong>${escapeHtml(ladderStats.monthsCovered)} / 12</strong></div>
   </div>
   <table>
     <thead><tr><th>Month</th><th>Paying Securities</th><th>Gross Coupon</th><th>WHT</th><th>Net Cashflow</th></tr></thead>
@@ -283,7 +284,7 @@ export function BondLadderPlanner({ bonds }: BondLadderPlannerProps) {
               value={selectedToAdd}
               onChange={(e) => setSelectedToAdd(e.target.value)}
               aria-label="Select bond to add to ladder"
-              className="h-9 flex-1 min-w-[240px] rounded border border-border bg-background text-foreground px-3 text-xs font-mono"
+              className="h-9 flex-1 min-w-0 w-full sm:w-auto sm:min-w-[240px] rounded border border-border bg-background text-foreground px-3 text-xs font-mono"
             >
               {bonds.map((b) => {
                 const [m1, m2] = getCouponMonths(b.maturityDate);

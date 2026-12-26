@@ -6,13 +6,22 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const players = await getInstitutionalPlayers();
-    return NextResponse.json({
-      success: true,
-      data: players,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: players,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Internal server error';
     console.error('API /api/players error:', error);
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: 'Failed to load institutional players.' },
+      { status: 500 }
+    );
   }
 }

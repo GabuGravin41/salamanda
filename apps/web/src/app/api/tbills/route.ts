@@ -9,12 +9,19 @@ export async function GET(req: NextRequest) {
     const limit = Number.isFinite(limitParam) ? Math.min(Math.max(1, limitParam), 50) : 12;
 
     const data = await getLatestTBillAuctions(limit);
-    return NextResponse.json({
-      success: true,
-      dbConfigured: isDbConfigured,
-      count: data.length,
-      data,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        dbConfigured: isDbConfigured,
+        count: data.length,
+        data,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (error) {
     console.error('API /api/tbills error:', error);
     return NextResponse.json(

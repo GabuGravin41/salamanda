@@ -23,15 +23,22 @@ export async function GET(req: NextRequest) {
       county: county || undefined,
     });
 
-    return NextResponse.json({
-      success: true,
-      count: assets.length,
-      data: assets,
-    });
-  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: true,
+        count: assets.length,
+        data: assets,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
+  } catch (error) {
     console.error('API /api/assets error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Internal server error' },
+      { success: false, error: 'Failed to load asset records.' },
       { status: 500 }
     );
   }

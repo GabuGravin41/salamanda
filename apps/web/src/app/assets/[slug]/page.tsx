@@ -116,7 +116,7 @@ export default async function AssetDetailPage({ params }: AssetDetailPageProps) 
           </div>
 
           {/* Financial data is withheld until the legacy seed audit is complete. */}
-          <div className="p-4 bg-muted/40 border border-border rounded min-w-[240px] space-y-3">
+          <div className="p-4 bg-muted/40 border border-border rounded min-w-0 w-full lg:w-auto lg:min-w-[240px] space-y-3">
             <div>
               <span className="detail-label">FINANCIAL DATA</span>
               <span className="text-lg font-semibold text-foreground">Not audited</span>

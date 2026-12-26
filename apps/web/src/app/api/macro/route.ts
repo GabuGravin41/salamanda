@@ -13,12 +13,19 @@ export async function GET() {
       getLatestMacroBenchmark(),
       getRecentIngestionRuns(15),
     ]);
-    return NextResponse.json({
-      success: true,
-      dbConfigured: isDbConfigured,
-      data: macro,
-      ingestionRuns,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        dbConfigured: isDbConfigured,
+        data: macro,
+        ingestionRuns,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (error) {
     console.error('API /api/macro error:', error);
     return NextResponse.json(

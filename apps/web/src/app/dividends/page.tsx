@@ -4,7 +4,7 @@ import { CalendarDays, ExternalLink, AlertCircle } from 'lucide-react';
 import { getUpcomingDividends } from '@salamanda/database';
 import { formatShortDate } from '../../lib/formatters';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function DividendsPage() {
   const actions = await getUpcomingDividends(45);

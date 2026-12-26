@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { BondDTO } from '@salamanda/database';
 import { formatExactKES, formatShortDate } from '../lib/formatters';
+import { escapeHtml } from '../lib/escape-html';
 
 interface BondPricingExplorerProps {
   bonds: BondDTO[];
@@ -41,12 +42,13 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
       ? '0% Tax-Exempt (Infrastructure Bond)'
       : `${bond.withholdingTaxPercent}% Withholding Tax`;
     const asOf = formatShortDate(bond.lastTradedDate || bond.updatedAt);
+    const preparedDate = new Date().toLocaleDateString('en-KE', { dateStyle: 'medium' });
 
     const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>${bond.issueNumber} — Salamanda Allocation Brief</title>
+  <title>${escapeHtml(bond.issueNumber)} — Salamanda Allocation Brief</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #0f172a; max-width: 780px; margin: 32px auto; padding: 0 24px; line-height: 1.5; }
     .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 24px; }
@@ -69,26 +71,26 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
   <div class="header">
     <div>
       <div class="eyebrow">Salamanda Capital Markets · Client Allocation Brief</div>
-      <h1>${bond.issueNumber}</h1>
+      <h1>${escapeHtml(bond.issueNumber)}</h1>
     </div>
     <div class="meta">
-      <div>Prepared: ${new Date().toLocaleDateString('en-KE', { dateStyle: 'medium' })}</div>
-      <div>Market Data As Of: ${asOf}</div>
+      <div>Prepared: ${escapeHtml(preparedDate)}</div>
+      <div>Market Data As Of: ${escapeHtml(asOf)}</div>
     </div>
   </div>
 
   <div class="grid">
     <div class="card">
       <div class="card-label">Proposed Principal</div>
-      <div class="card-value">${formatExactKES(investmentKES)}</div>
+      <div class="card-value">${escapeHtml(formatExactKES(investmentKES))}</div>
     </div>
     <div class="card highlight">
       <div class="card-label">Tax-Equivalent Yield (15% Basis)</div>
-      <div class="card-value">${bond.taxEquivalentYield !== null ? `${bond.taxEquivalentYield.toFixed(2)}%` : 'N/A'}</div>
+      <div class="card-value">${escapeHtml(bond.taxEquivalentYield !== null ? `${bond.taxEquivalentYield.toFixed(2)}%` : 'N/A')}</div>
     </div>
     <div class="card">
       <div class="card-label">Est. Net Annual Cashflow</div>
-      <div class="card-value">${formatExactKES(netAnnual)}</div>
+      <div class="card-value">${escapeHtml(formatExactKES(netAnnual))}</div>
     </div>
   </div>
 
@@ -97,19 +99,19 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
       <tr><th>Security Attribute</th><th>Value</th></tr>
     </thead>
     <tbody>
-      <tr><td>Bond Type</td><td>${bond.bondType}</td></tr>
-      <tr><td>Tax Treatment</td><td>${whtLabel}</td></tr>
-      <tr><td>Coupon Rate (Gross)</td><td>${bond.couponRate.toFixed(2)}% p.a.</td></tr>
-      <tr><td>Gross Yield to Maturity (YTM)</td><td>${bond.yieldToMaturity !== null ? `${bond.yieldToMaturity.toFixed(2)}%` : 'Not supplied'}</td></tr>
-      <tr><td>Net Effective Yield (After WHT)</td><td>${bond.netYield !== null ? `${bond.netYield.toFixed(2)}%` : 'Not supplied'}</td></tr>
-      <tr><td>Clean / Dirty Price (per 100)</td><td>${bond.cleanPrice !== null ? bond.cleanPrice.toFixed(2) : 'N/A'} / ${bond.dirtyPrice !== null ? bond.dirtyPrice.toFixed(2) : 'N/A'}</td></tr>
-      <tr><td>Maturity Date (Remaining Tenor)</td><td>${formatShortDate(bond.maturityDate)} (${bond.remainingTenorYears} yrs)</td></tr>
-      <tr><td>Estimated Semi-Annual Net Payout</td><td>${formatExactKES(semiAnnual)} every 6 months</td></tr>
+      <tr><td>Bond Type</td><td>${escapeHtml(bond.bondType)}</td></tr>
+      <tr><td>Tax Treatment</td><td>${escapeHtml(whtLabel)}</td></tr>
+      <tr><td>Coupon Rate (Gross)</td><td>${escapeHtml(bond.couponRate.toFixed(2))}% p.a.</td></tr>
+      <tr><td>Gross Yield to Maturity (YTM)</td><td>${escapeHtml(bond.yieldToMaturity !== null ? `${bond.yieldToMaturity.toFixed(2)}%` : 'Not supplied')}</td></tr>
+      <tr><td>Net Effective Yield (After WHT)</td><td>${escapeHtml(bond.netYield !== null ? `${bond.netYield.toFixed(2)}%` : 'Not supplied')}</td></tr>
+      <tr><td>Clean / Dirty Price (per 100)</td><td>${escapeHtml(bond.cleanPrice !== null ? bond.cleanPrice.toFixed(2) : 'N/A')} / ${escapeHtml(bond.dirtyPrice !== null ? bond.dirtyPrice.toFixed(2) : 'N/A')}</td></tr>
+      <tr><td>Maturity Date (Remaining Tenor)</td><td>${escapeHtml(formatShortDate(bond.maturityDate))} (${escapeHtml(bond.remainingTenorYears)} yrs)</td></tr>
+      <tr><td>Estimated Semi-Annual Net Payout</td><td>${escapeHtml(formatExactKES(semiAnnual))} every 6 months</td></tr>
     </tbody>
   </table>
 
   <div class="footer">
-    <p><strong>Source Attribution:</strong> ${bond.sourceTitle || 'CBK / NSE Secondary Market Data'} ${bond.sourceUrl ? `(${bond.sourceUrl})` : ''}.</p>
+    <p><strong>Source Attribution:</strong> ${escapeHtml(bond.sourceTitle || 'CBK / NSE Secondary Market Data')}${bond.sourceUrl ? ` (${escapeHtml(bond.sourceUrl)})` : ''}.</p>
     <p><strong>Disclaimer:</strong> Indicative net-yield analysis based on published Kenyan Income Tax Act WHT rates (0% IFB, 10% FXD ≥10yr, 15% FXD &lt;10yr). Secondary market execution via DhowCSD or CMA-licensed brokers incurs statutory levies and brokerage fees. Verify live quotes before execution.</p>
   </div>
   <script>window.onload = () => window.print();</script>

@@ -1,11 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 .font-serif {
-  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-newsreader), 'Newsreader', Georgia, 'Times New Roman', serif;
 }
 
 :root {
@@ -82,7 +80,7 @@
 }
 
 body {
-  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-instrument-sans), 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 13px;
   background-color: var(--background);
   color: var(--foreground);
@@ -329,7 +327,7 @@ body {
 
 .registry-tab > span {
   font-size: 10px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
   padding: 0 5px;
   border-radius: 3px;
   background: var(--muted);
@@ -405,7 +403,7 @@ body {
   display: block;
   font-size: 9px;
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
   letter-spacing: 0.05em;
   color: var(--muted-foreground);
   margin-bottom: 4px;
@@ -536,7 +534,7 @@ body {
 }
 
 /* Responsive adjustments */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .main-shell { margin-left: 0; }
   .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -710,7 +708,7 @@ body {
 .deal-number {
   font-size: 14px;
   color: var(--muted-foreground);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
 }
 
 .location {
