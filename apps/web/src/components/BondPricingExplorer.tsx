@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   Landmark,
@@ -23,11 +23,19 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
   const [filterType, setFilterType] = useState<'ALL' | 'IFB' | 'FXD'>('ALL');
   const [investmentKES, setInvestmentKES] = useState<number>(10_000_000);
   const [selectedBond, setSelectedBond] = useState<BondDTO | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   const filteredBonds = useMemo(() => {
     if (filterType === 'ALL') return bonds;
     return bonds.filter((b) => b.bondType === filterType);
   }, [bonds, filterType]);
+
+  const handleSelectBond = (bond: BondDTO) => {
+    setSelectedBond(bond);
+    requestAnimationFrame(() => {
+      drawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  };
 
   const calculateAnnualReturn = (bond: BondDTO, amount: number) => {
     if (!Number.isFinite(amount) || amount <= 0) return 0;
@@ -129,13 +137,13 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
       {/* Header & Controls */}
-      <div className="p-6 border-b border-border space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+      <div className="p-4 sm:p-6 border-b border-border space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <Landmark className="text-emerald-500 size-5" />
-              <h2 className="font-semibold text-lg text-foreground">
-                Sovereign Bond & IFB Pricing Engine
+              <Landmark className="text-emerald-500 size-5 shrink-0" />
+              <h2 className="font-semibold text-base sm:text-lg text-foreground leading-snug">
+                Sovereign Bond &amp; IFB Pricing Engine
               </h2>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -143,10 +151,10 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">Allocation:</span>
-            <div className="relative">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground">
+          <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">Allocation:</span>
+            <div className="relative flex-1 sm:flex-initial min-w-0">
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-muted-foreground pointer-events-none">
                 KES
               </span>
               <input
@@ -154,7 +162,8 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
                 min={50000}
                 value={investmentKES}
                 onChange={(e) => setInvestmentKES(Math.max(0, Number(e.target.value)))}
-                className="h-8 pl-10 pr-3 rounded border border-border bg-background text-xs font-mono w-36 outline-none focus:ring-1 focus:ring-primary"
+                aria-label="Bond allocation amount in KES"
+                className="h-9 pl-10 pr-3 rounded border border-border bg-background text-xs font-mono w-full sm:w-36 outline-none focus:ring-1 focus:ring-primary"
                 step="500000"
               />
             </div>
@@ -162,12 +171,12 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-2">
-          <SlidersHorizontal size={14} className="text-muted-foreground mr-1" />
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <SlidersHorizontal size={14} className="text-muted-foreground shrink-0 hidden sm:inline" />
           <button
             type="button"
             onClick={() => setFilterType('ALL')}
-            className={`px-3 py-1 text-xs rounded font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs rounded font-medium transition-colors cursor-pointer ${
               filterType === 'ALL'
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-secondary text-secondary-foreground hover:bg-muted'
@@ -178,7 +187,7 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
           <button
             type="button"
             onClick={() => setFilterType('IFB')}
-            className={`px-3 py-1 text-xs rounded font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs rounded font-medium transition-colors cursor-pointer ${
               filterType === 'IFB'
                 ? 'bg-emerald-600 text-white'
                 : 'bg-secondary text-secondary-foreground hover:bg-muted'
@@ -189,7 +198,7 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
           <button
             type="button"
             onClick={() => setFilterType('FXD')}
-            className={`px-3 py-1 text-xs rounded font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs rounded font-medium transition-colors cursor-pointer ${
               filterType === 'FXD'
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-secondary text-secondary-foreground hover:bg-muted'
@@ -200,7 +209,7 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
         </div>
       </div>
 
-      {/* Pricing Table or Honest Empty State */}
+      {/* Pricing Views or Honest Empty State */}
       {filteredBonds.length === 0 ? (
         <div className="p-8 text-center space-y-2">
           <AlertCircle className="size-6 text-muted-foreground mx-auto" />
@@ -225,121 +234,232 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-secondary/40 font-mono uppercase text-[10px] text-muted-foreground border-b border-border">
-              <tr>
-                <th className="px-5 py-3">Security Code</th>
-                <th className="px-4 py-3">Tax Status</th>
-                <th className="px-4 py-3">Coupon</th>
-                <th className="px-4 py-3">Maturity / Left</th>
-                <th className="px-4 py-3">Clean / Dirty</th>
-                <th className="px-4 py-3">Gross YTM</th>
-                <th className="px-4 py-3 text-emerald-500 font-semibold">Tax-Equiv. Yield</th>
-                <th className="px-4 py-3">Est. Net Annual</th>
-                <th className="px-4 py-3">As Of</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filteredBonds.map((bond) => {
-                const netAnnualCash = calculateAnnualReturn(bond, investmentKES);
-                return (
-                  <tr
-                    key={bond.issueNumber}
-                    className="hover:bg-secondary/20 transition-colors cursor-pointer"
-                    onClick={() => setSelectedBond(bond)}
-                  >
-                    <td className="px-5 py-3 font-semibold font-mono text-foreground">
-                      <div>{bond.issueNumber}</div>
-                      {bond.sourceUrl && (
-                        <a
-                          href={bond.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-[10px] font-normal text-muted-foreground hover:text-primary"
-                        >
-                          Source <ExternalLink size={10} />
-                        </a>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      {bond.isTaxExempt ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] px-2 py-0.5 font-bold">
-                          <ShieldCheck size={12} />
-                          0% TAX-FREE
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded bg-secondary text-muted-foreground font-mono text-[10px] px-2 py-0.5">
-                          {bond.withholdingTaxPercent}% WHT
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 font-mono">{bond.couponRate.toFixed(2)}%</td>
-                    <td className="px-4 py-3">
-                      <p className="font-mono">{formatShortDate(bond.maturityDate)}</p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {bond.remainingTenorYears} yrs left
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 font-mono">
-                      <span className="text-foreground">
-                        {bond.cleanPrice !== null ? bond.cleanPrice.toFixed(2) : '—'}
-                      </span>{' '}
-                      /{' '}
-                      <span className="text-muted-foreground">
-                        {bond.dirtyPrice !== null ? bond.dirtyPrice.toFixed(2) : '—'}
+        <>
+          {/* Mobile & Tablet Card List (< 1024px) */}
+          <div className="lg:hidden divide-y divide-border">
+            {filteredBonds.map((bond) => {
+              const netAnnualCash = calculateAnnualReturn(bond, investmentKES);
+              const isSelected = selectedBond?.issueNumber === bond.issueNumber;
+              return (
+                <article
+                  key={bond.issueNumber}
+                  onClick={() => handleSelectBond(bond)}
+                  className={`p-4 space-y-3 cursor-pointer transition-colors ${
+                    isSelected ? 'bg-secondary/30' : 'hover:bg-secondary/15'
+                  }`}
+                >
+                  {/* Top Row: Issue Code + Tax Badge */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-mono font-bold text-sm text-foreground break-words">
+                        {bond.issueNumber}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[10px] font-mono text-muted-foreground">
+                        <span>As of {formatShortDate(bond.lastTradedDate || bond.updatedAt)}</span>
+                        {bond.sourceUrl && (
+                          <a
+                            href={bond.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-0.5 text-primary hover:underline"
+                          >
+                            Source <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    {bond.isTaxExempt ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] px-2 py-0.5 font-bold shrink-0">
+                        <ShieldCheck size={11} />
+                        0% TAX-FREE
                       </span>
-                    </td>
-                    <td className="px-4 py-3 font-mono font-medium">
-                      {bond.yieldToMaturity !== null ? `${bond.yieldToMaturity.toFixed(2)}%` : '—'}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
-                      {bond.taxEquivalentYield !== null
-                        ? `${bond.taxEquivalentYield.toFixed(2)}%`
-                        : '—'}
-                    </td>
-                    <td className="px-4 py-3 font-mono font-semibold text-foreground">
-                      {formatExactKES(netAnnualCash)}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[10px] text-muted-foreground">
-                      {formatShortDate(bond.lastTradedDate || bond.updatedAt)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedBond(bond);
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                      >
-                        Client Pitch
-                        <ArrowUpRight size={12} />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    ) : (
+                      <span className="inline-flex items-center rounded bg-secondary text-muted-foreground font-mono text-[10px] px-2 py-0.5 shrink-0">
+                        {bond.withholdingTaxPercent}% WHT
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Key Metrics Grid */}
+                  <div className="grid grid-cols-3 gap-2 rounded-md border border-border bg-muted/30 p-2.5">
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] font-mono uppercase text-muted-foreground leading-tight">
+                        Tax-Equiv.
+                      </div>
+                      <div className="mt-1 font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        {bond.taxEquivalentYield !== null
+                          ? `${bond.taxEquivalentYield.toFixed(2)}%`
+                          : '—'}
+                      </div>
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] font-mono uppercase text-muted-foreground leading-tight">
+                        Coupon
+                      </div>
+                      <div className="mt-1 font-mono font-semibold text-xs sm:text-sm text-foreground tabular-nums">
+                        {bond.couponRate.toFixed(2)}%
+                      </div>
+                    </div>
+
+                    <div className="min-w-0 text-right">
+                      <div className="text-[9.5px] font-mono uppercase text-muted-foreground leading-tight">
+                        Est. Net / Yr
+                      </div>
+                      <div className="mt-1 font-mono font-semibold text-[11px] sm:text-xs text-foreground tabular-nums truncate">
+                        {formatExactKES(netAnnualCash)}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Maturity, YTM & Tap-to-Inspect Footer */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div className="font-mono text-muted-foreground">
+                      <span>Mat. {formatShortDate(bond.maturityDate)}</span>
+                      <span className="mx-1">·</span>
+                      <span>{bond.remainingTenorYears} yrs left</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectBond(bond);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-primary/15 cursor-pointer"
+                    >
+                      Client Pitch
+                      <ArrowUpRight size={12} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (>= 1024px) */}
+          <div className="hidden lg:block overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-secondary/40 font-mono uppercase text-[10px] text-muted-foreground border-b border-border">
+                <tr>
+                  <th className="px-5 py-3">Security Code</th>
+                  <th className="px-4 py-3">Tax Status</th>
+                  <th className="px-4 py-3">Coupon</th>
+                  <th className="px-4 py-3">Maturity / Left</th>
+                  <th className="px-4 py-3">Clean / Dirty</th>
+                  <th className="px-4 py-3">Gross YTM</th>
+                  <th className="px-4 py-3 text-emerald-500 font-semibold">Tax-Equiv. Yield</th>
+                  <th className="px-4 py-3">Est. Net Annual</th>
+                  <th className="px-4 py-3">As Of</th>
+                  <th className="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredBonds.map((bond) => {
+                  const netAnnualCash = calculateAnnualReturn(bond, investmentKES);
+                  return (
+                    <tr
+                      key={bond.issueNumber}
+                      className="hover:bg-secondary/20 transition-colors cursor-pointer"
+                      onClick={() => handleSelectBond(bond)}
+                    >
+                      <td className="px-5 py-3 font-semibold font-mono text-foreground">
+                        <div>{bond.issueNumber}</div>
+                        {bond.sourceUrl && (
+                          <a
+                            href={bond.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 text-[10px] font-normal text-muted-foreground hover:text-primary"
+                          >
+                            Source <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {bond.isTaxExempt ? (
+                          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] px-2 py-0.5 font-bold">
+                            <ShieldCheck size={12} />
+                            0% TAX-FREE
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded bg-secondary text-muted-foreground font-mono text-[10px] px-2 py-0.5">
+                            {bond.withholdingTaxPercent}% WHT
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-mono">{bond.couponRate.toFixed(2)}%</td>
+                      <td className="px-4 py-3">
+                        <p className="font-mono">{formatShortDate(bond.maturityDate)}</p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {bond.remainingTenorYears} yrs left
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 font-mono">
+                        <span className="text-foreground">
+                          {bond.cleanPrice !== null ? bond.cleanPrice.toFixed(2) : '—'}
+                        </span>{' '}
+                        /{' '}
+                        <span className="text-muted-foreground">
+                          {bond.dirtyPrice !== null ? bond.dirtyPrice.toFixed(2) : '—'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-mono font-medium">
+                        {bond.yieldToMaturity !== null ? `${bond.yieldToMaturity.toFixed(2)}%` : '—'}
+                      </td>
+                      <td className="px-4 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                        {bond.taxEquivalentYield !== null
+                          ? `${bond.taxEquivalentYield.toFixed(2)}%`
+                          : '—'}
+                      </td>
+                      <td className="px-4 py-3 font-mono font-semibold text-foreground">
+                        {formatExactKES(netAnnualCash)}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[10px] text-muted-foreground">
+                        {formatShortDate(bond.lastTradedDate || bond.updatedAt)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectBond(bond);
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                        >
+                          Client Pitch
+                          <ArrowUpRight size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* Selected Pitch Drawer */}
       {selectedBond && (
-        <div className="p-6 bg-secondary/30 border-t border-border flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
+        <div
+          ref={drawerRef}
+          className="p-4 sm:p-6 bg-secondary/30 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="space-y-1 min-w-0">
             <span className="text-[10px] font-mono uppercase text-primary font-bold">
               Client Allocation Proposal Selected
             </span>
-            <h3 className="font-semibold text-base text-foreground">
+            <h3 className="font-semibold text-sm sm:text-base text-foreground break-words">
               {selectedBond.issueNumber} ·{' '}
               {selectedBond.taxEquivalentYield !== null
                 ? `${selectedBond.taxEquivalentYield.toFixed(2)}% Tax-Equivalent Yield`
                 : `${selectedBond.couponRate.toFixed(2)}% Coupon`}
             </h3>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               On an allocation of {formatExactKES(investmentKES)}, this bond generates{' '}
               <strong className="text-foreground">
                 {formatExactKES(calculateAnnualReturn(selectedBond, investmentKES))}
@@ -351,17 +471,19 @@ export function BondPricingExplorer({ bonds }: BondPricingExplorerProps) {
               ).
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
             <button
+              type="button"
               onClick={() => openPrintablePitch(selectedBond)}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded text-xs font-semibold flex items-center gap-1.5 hover:bg-primary/90 transition-colors shadow-sm"
+              className="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-primary text-primary-foreground rounded text-xs font-semibold flex items-center gap-1.5 hover:bg-primary/90 transition-colors shadow-sm cursor-pointer"
             >
-              <Printer size={14} />
-              Print / Save 1-Page PDF Pitch
+              <Printer size={14} className="shrink-0" />
+              <span className="truncate">Print / Save 1-Page PDF Pitch</span>
             </button>
             <button
+              type="button"
               onClick={() => setSelectedBond(null)}
-              className="px-3 py-2 border border-border bg-background rounded text-xs text-muted-foreground hover:bg-muted"
+              className="px-3 py-2 border border-border bg-background rounded text-xs text-muted-foreground hover:bg-muted cursor-pointer"
             >
               Close
             </button>
