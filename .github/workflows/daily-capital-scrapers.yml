@@ -12,20 +12,45 @@ jobs:
   run-scrapers:
     runs-on: ubuntu-latest
     steps:
+      - name: Check Database Secret Configuration
+        id: check_db
+        env:
+          HAS_DATABASE_URL: ${{ secrets.DATABASE_URL != '' }}
+        run: |
+          if [ "$HAS_DATABASE_URL" != "true" ]; then
+            echo "DATABASE_URL secret is not configured in GitHub Actions."
+            echo "Daily market data refreshes now run automatically via Vercel Cron (/api/cron/refresh) and Vercel build-time sync (apps/web/scripts/vercel-sync.mjs)."
+            echo "Skipping Python scrapers cleanly instead of running a no-op dry-run."
+            {
+              echo "## Daily Capital Markets Scraper Summary"
+              echo ""
+              echo "> **Skipped:** \`secrets.DATABASE_URL\` is not configured in GitHub Actions."
+              echo "> Daily market refreshes now run automatically via **Vercel Cron (\`/api/cron/refresh\`)** and **Vercel build-time sync**."
+              echo "> Configure \`secrets.DATABASE_URL\` in repository settings if you also want the supplementary Python scrapers (CBK bonds & NSE dividends) to run from GitHub Actions."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout Repository
+        if: steps.check_db.outputs.configured == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: steps.check_db.outputs.configured == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install Dependencies
+        if: steps.check_db.outputs.configured == 'true'
         run: |
           pip install requests psycopg2-binary beautifulsoup4
 
       - name: Ingest CBK Macro Benchmarks & T-Bills
         id: cbk_macro
+        if: steps.check_db.outputs.configured == 'true'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -34,6 +59,7 @@ jobs:
 
       - name: Ingest Active CBK Sovereign Bonds & IFBs
         id: cbk_bonds
+        if: steps.check_db.outputs.configured == 'true'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -42,6 +68,7 @@ jobs:
 
       - name: Ingest Daily Kenyan MMF Rates
         id: mmf_rates
+        if: steps.check_db.outputs.configured == 'true'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -50,6 +77,7 @@ jobs:
 
       - name: Check NSE Corporate Actions
         id: nse_dividends
+        if: steps.check_db.outputs.configured == 'true'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -57,7 +85,7 @@ jobs:
           python scripts/scrapers/nse_dividends_scraper.py
 
       - name: Scraper Pipeline Summary
-        if: always()
+        if: always() && steps.check_db.outputs.configured == 'true'
         env:
           OUTCOME_MACRO: ${{ steps.cbk_macro.outcome }}
           OUTCOME_BONDS: ${{ steps.cbk_bonds.outcome }}
